@@ -3,107 +3,987 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#21170f" />
   <title>Encargos Cocina</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --panel: #1e2537;
-      --text: #f8fafc;
-      --text-dim: #94a3b8;
-      --accent: #38bdf8;
-      --danger: #ef4444;
-      --radius-lg: 18px;
-      --radius-sm: 10px;
+      --bg: #16110d;
+      --bg-soft: #21170f;
+      --panel: rgba(246, 228, 204, .96);
+      --panel-strong: #f7e6d0;
+      --ink: #24170f;
+      --muted: #756657;
+      --muted-2: #a08d79;
+      --line: rgba(79, 50, 28, .16);
+      --brand: #b46b33;
+      --brand-dark: #7d3f1f;
+      --brand-soft: #f4dfc8;
+      --green: #276749;
+      --red: #b42318;
+      --red-soft: #fde7e4;
+      --shadow: 0 24px 70px rgba(31, 19, 9, .28);
+      --shadow-soft: 0 14px 35px rgba(58, 35, 18, .12);
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 11px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
-    body{margin:0;font-family:system-ui;background:var(--bg);color:var(--text);padding:1rem;}
-    header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem;}
-    h1{font-size:1.2rem;margin:0;display:flex;align-items:center;gap:.5rem;}
-    .today{background:rgba(56,189,248,.15);color:var(--accent);padding:.25rem .5rem;border-radius:10px;font-size:.75rem;}
-    .actions{display:flex;gap:.5rem;flex-wrap:wrap;}
-    button{border:0;border-radius:10px;padding:.6rem .8rem;font-weight:600;cursor:pointer;}
-    .primary{background:var(--accent);color:#0a0f1a;}
-    .danger{background:rgba(239,68,68,.1);color:var(--danger);}
-    main{display:grid;gap:1rem;margin-top:1rem;}
-    @media(min-width:768px){main{grid-template-columns:320px 1fr;}}
-    .card{background:var(--panel);border-radius:18px;padding:1rem;box-shadow:0 20px 40px rgba(0,0,0,.5);}
-    .card h2{margin:0 0 .75rem 0;font-size:1rem;}
-    form{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;}
-    .full{grid-column:span 2;}
-    label{display:block;font-size:.8rem;color:var(--text-dim);margin-bottom:.3rem;}
-    input,textarea{width:100%;background:#0f172a;color:var(--text);border:1px solid #475569;border-radius:10px;padding:.6rem;font-size:.9rem;}
-    textarea{min-height:60px;resize:none;}
-    .submit{grid-column:span 2;background:var(--accent);color:#0a0f1a;}
-    .encargo{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:.75rem;margin-bottom:.75rem;}
-    .line1{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;font-weight:600;}
-    .hora{background:rgba(56,189,248,.15);color:var(--accent);padding:.2rem .5rem;border-radius:8px;font-size:.75rem;}
-    .meta{color:var(--text-dim);font-size:.85rem;line-height:1.4;margin-top:.4rem;white-space:pre-line;}
-    .delete{background:rgba(239,68,68,.12);color:var(--danger);border:1px solid rgba(239,68,68,.4);padding:.35rem .6rem;border-radius:8px;font-size:.75rem;}
+
+    * { box-sizing: border-box; }
+
+    html {
+      min-height: 100%;
+      background: var(--bg);
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(211, 134, 70, .25), transparent 34rem),
+        linear-gradient(150deg, #1a100a 0%, #2b1b11 44%, #0f0d0b 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, .03) 1px, transparent 1px);
+      background-size: 34px 34px;
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, .65), transparent 72%);
+    }
+
+    button, input, textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app-shell {
+      width: min(1160px, 100%);
+      margin: 0 auto;
+      padding: 18px 14px calc(22px + var(--safe-bottom));
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: 14px;
+      color: #fff8ec;
+      background: rgba(22, 17, 13, .78);
+      border-bottom: 1px solid rgba(255, 248, 236, .11);
+      backdrop-filter: blur(18px);
+    }
+
+    .topbar-inner {
+      width: min(1160px, 100%);
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      min-width: 0;
+    }
+
+    .eyebrow {
+      display: block;
+      margin-bottom: 4px;
+      color: #d6b99e;
+      font-size: .75rem;
+      font-weight: 750;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      color: #fff8ec;
+      font-size: clamp(1.45rem, 6vw, 2.25rem);
+      line-height: .98;
+      letter-spacing: 0;
+    }
+
+    .today {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      padding: 7px 10px;
+      color: #3a2114;
+      background: #f8e8d3;
+      border: 1px solid rgba(255, 255, 255, .38);
+      border-radius: 999px;
+      font-size: .82rem;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, .18);
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .btn {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 13px;
+      color: var(--ink);
+      background: #f4dfc8;
+      border: 1px solid rgba(255, 255, 255, .28);
+      border-radius: 999px;
+      font-size: .92rem;
+      font-weight: 850;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, .13);
+      transition: transform .16s ease, box-shadow .16s ease, background .16s ease, border-color .16s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 16px 30px rgba(0, 0, 0, .18);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      color: #fffaf3;
+      background: linear-gradient(135deg, #c77b3f, #8f4825);
+      border-color: rgba(255, 255, 255, .22);
+    }
+
+    .btn-danger {
+      color: #fff7f5;
+      background: linear-gradient(135deg, #c43f30, #8f2119);
+    }
+
+    .btn-filter {
+      color: #fff8ec;
+      background: rgba(255, 248, 236, .11);
+      border-color: rgba(255, 248, 236, .16);
+      box-shadow: none;
+    }
+
+    .btn-filter.is-active {
+      color: #2a190e;
+      background: #f8e8d3;
+    }
+
+    .hero-panel {
+      margin-top: 18px;
+      color: #fff8ec;
+      display: grid;
+      gap: 16px;
+    }
+
+    .hero-copy {
+      padding: 22px 4px 8px;
+    }
+
+    .hero-copy p {
+      max-width: 680px;
+      margin: 11px 0 0;
+      color: #d9c4ad;
+      font-size: 1rem;
+      line-height: 1.55;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat {
+      min-height: 86px;
+      padding: 14px;
+      background: rgba(255, 248, 236, .10);
+      border: 1px solid rgba(255, 248, 236, .12);
+      border-radius: var(--radius-md);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, .18);
+    }
+
+    .stat span {
+      display: block;
+      color: #cdb299;
+      font-size: .78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 9px;
+      color: #fff8ec;
+      font-size: 1.42rem;
+      line-height: 1;
+    }
+
+    main {
+      display: grid;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .card {
+      position: relative;
+      background:
+        linear-gradient(145deg, rgba(255, 248, 236, .74), rgba(237, 205, 170, .94)),
+        var(--panel);
+      border: 1px solid rgba(255, 248, 236, .6);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 4px;
+      background: linear-gradient(90deg, #c77b3f, #e7b778, #6d8f63);
+    }
+
+    .card-head {
+      padding: 18px 18px 0;
+    }
+
+    .card h2 {
+      margin: 0;
+      color: var(--ink);
+      font-size: 1.12rem;
+      letter-spacing: 0;
+    }
+
+    .card-subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: .9rem;
+      line-height: 1.42;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      padding: 18px;
+    }
+
+    .field {
+      min-width: 0;
+    }
+
+    .field-full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: block;
+      margin: 0 0 7px;
+      color: #5d4a3b;
+      font-size: .78rem;
+      font-weight: 850;
+      text-transform: uppercase;
+      letter-spacing: .045em;
+    }
+
+    input, textarea {
+      width: 100%;
+      color: var(--ink);
+      background: #fff2df;
+      border: 1px solid rgba(105, 70, 42, .2);
+      border-radius: var(--radius-sm);
+      outline: 0;
+      padding: 13px 13px;
+      font-size: 1rem;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85);
+      transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+    }
+
+    textarea {
+      min-height: 112px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    input:focus, textarea:focus {
+      background: #fffefd;
+      border-color: rgba(180, 107, 51, .72);
+      box-shadow: 0 0 0 4px rgba(180, 107, 51, .15);
+    }
+
+    ::placeholder {
+      color: #a99784;
+    }
+
+    .submit {
+      min-height: 50px;
+      grid-column: 1 / -1;
+      margin-top: 2px;
+      color: #fffaf3;
+      background: linear-gradient(135deg, #b46b33, #7d3f1f);
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 900;
+      box-shadow: 0 15px 35px rgba(125, 63, 31, .25);
+    }
+
+    .list-card {
+      min-height: 360px;
+    }
+
+    .list-toolbar {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      padding: 18px 18px 0;
+    }
+
+    .search {
+      position: relative;
+    }
+
+    .search input {
+      padding-left: 42px;
+      background: #fff2df;
+    }
+
+    .search::before {
+      content: "Buscar";
+      position: absolute;
+      left: 13px;
+      top: calc(100% - 25px);
+      transform: translateY(-50%);
+      width: 18px;
+      overflow: hidden;
+      color: transparent;
+      border: 2px solid #9f7b5f;
+      border-radius: 999px;
+    }
+
+    .search::after {
+      content: "";
+      position: absolute;
+      left: 28px;
+      top: calc(100% - 17px);
+      width: 8px;
+      height: 2px;
+      background: #9f7b5f;
+      border-radius: 999px;
+      transform: rotate(45deg);
+    }
+
+    .list {
+      padding: 14px 14px 18px;
+    }
+
+    .history-card {
+      margin-top: 14px;
+      color: #fff8ec;
+      background:
+        linear-gradient(145deg, rgba(66, 39, 22, .96), rgba(35, 22, 14, .98)),
+        var(--bg-soft);
+      border-color: rgba(255, 248, 236, .16);
+    }
+
+    .history-card h2 {
+      color: #fff8ec;
+    }
+
+    .history-card .card-subtitle,
+    .history-card label {
+      color: #d6b99e;
+    }
+
+    .history-card input {
+      color: #fff8ec;
+      background: rgba(255, 248, 236, .1);
+      border-color: rgba(255, 248, 236, .2);
+    }
+
+    .history-toolbar {
+      display: grid;
+      gap: 12px;
+      padding: 18px 18px 0;
+    }
+
+    .history-list {
+      display: grid;
+      gap: 12px;
+      padding: 14px 14px 18px;
+    }
+
+    .history-day {
+      background: linear-gradient(145deg, #f8e4c9, #e8c29a);
+      border: 1px solid rgba(255, 248, 236, .18);
+      border-radius: 18px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, .18);
+      overflow: hidden;
+    }
+
+    .history-day-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 14px;
+      background: rgba(74, 42, 22, .16);
+      color: #4c2b18;
+      font-weight: 950;
+    }
+
+    .history-count {
+      flex: 0 0 auto;
+      padding: 5px 8px;
+      color: #fffaf3;
+      background: #8f4825;
+      border-radius: 999px;
+      font-size: .78rem;
+      font-weight: 900;
+    }
+
+    .history-item {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px;
+      padding: 12px 14px;
+      border-top: 1px solid rgba(105, 70, 42, .12);
+    }
+
+    .history-time {
+      min-width: 52px;
+      color: var(--brand-dark);
+      font-weight: 950;
+    }
+
+    .history-detail {
+      min-width: 0;
+      color: var(--ink);
+      font-weight: 850;
+      overflow-wrap: anywhere;
+    }
+
+    .history-meta {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: .86rem;
+      font-weight: 650;
+    }
+
+    .empty {
+      display: grid;
+      place-items: center;
+      min-height: 230px;
+      padding: 28px 18px;
+      color: var(--muted);
+      text-align: center;
+      border: 1px dashed rgba(105, 70, 42, .24);
+      border-radius: var(--radius-md);
+      background: rgba(116, 74, 42, .08);
+    }
+
+    .empty strong {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--ink);
+      font-size: 1.04rem;
+    }
+
+    .encargo {
+      display: grid;
+      gap: 12px;
+      padding: 15px;
+      margin-bottom: 12px;
+      background: linear-gradient(145deg, #fff3e0, #f5dcc1);
+      border: 1px solid rgba(105, 70, 42, .2);
+      border-radius: 18px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .encargo:last-child {
+      margin-bottom: 0;
+    }
+
+    .encargo-top {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .pedido {
+      margin: 0;
+      color: var(--ink);
+      font-size: 1.02rem;
+      font-weight: 900;
+      line-height: 1.28;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .hora {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 64px;
+      min-height: 34px;
+      padding: 7px 9px;
+      color: #fffaf3;
+      background: linear-gradient(135deg, #2f4f3b, #6d8f63);
+      border-radius: 999px;
+      font-size: .86rem;
+      font-weight: 900;
+      box-shadow: 0 10px 24px rgba(47, 79, 59, .18);
+    }
+
+    .meta-grid {
+      display: grid;
+      gap: 8px;
+      color: var(--muted);
+      font-size: .93rem;
+      line-height: 1.35;
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .meta-label {
+      flex: 0 0 auto;
+      color: #8a6244;
+      font-size: .73rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .055em;
+    }
+
+    .meta-value {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .mini-btn {
+      min-height: 40px;
+      border-radius: 12px;
+      font-size: .88rem;
+      font-weight: 900;
+      border: 1px solid transparent;
+    }
+
+    .edit {
+      color: #4c2b18;
+      background: #f4dfc8;
+      border-color: rgba(180, 107, 51, .22);
+    }
+
+    .delete {
+      color: var(--red);
+      background: var(--red-soft);
+      border-color: rgba(180, 35, 24, .16);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 14px;
+      background: rgba(18, 12, 8, .66);
+      backdrop-filter: blur(10px);
+    }
+
+    .modal.is-open {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: min(620px, 100%);
+      max-height: min(92vh, 760px);
+      overflow: auto;
+      background: var(--panel-strong);
+      border: 1px solid rgba(255, 255, 255, .68);
+      border-radius: 24px;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, .42);
+    }
+
+    .modal-head {
+      padding: 20px 18px 0;
+    }
+
+    .modal-head h3 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+
+    .modal-actions {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-top: 4px;
+    }
+
+    .confirm-panel {
+      width: min(460px, 100%);
+    }
+
+    .confirm-body {
+      padding: 14px 18px 18px;
+    }
+
+    .confirm-body p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .confirm-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-top: 18px;
+    }
+
+    .btn-secondary {
+      min-height: 48px;
+      color: var(--ink);
+      background: #f1e2d2;
+      border-radius: 14px;
+      font-weight: 900;
+    }
+
+    .toast {
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: calc(14px + var(--safe-bottom));
+      z-index: 80;
+      display: none;
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 13px 15px;
+      color: #fffaf3;
+      background: rgba(35, 22, 14, .95);
+      border: 1px solid rgba(255, 248, 236, .12);
+      border-radius: 16px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, .32);
+      font-weight: 750;
+    }
+
+    .toast.is-visible {
+      display: block;
+    }
+
+    @media (min-width: 620px) {
+      .app-shell {
+        padding: 22px 20px 34px;
+      }
+
+      .topbar {
+        padding: 16px 20px;
+      }
+
+      .topbar-inner {
+        grid-template-columns: 1fr auto;
+        align-items: center;
+      }
+
+      .action-grid {
+        grid-template-columns: repeat(4, auto);
+      }
+
+      .hero-panel {
+        grid-template-columns: 1.2fr .8fr;
+        align-items: end;
+        margin-top: 22px;
+      }
+
+      form {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .list-toolbar {
+        grid-template-columns: 1fr minmax(220px, 320px);
+        align-items: end;
+      }
+
+      .history-toolbar {
+        grid-template-columns: 1fr minmax(180px, 240px);
+        align-items: end;
+      }
+
+      .modal {
+        align-items: center;
+      }
+
+      .modal-actions {
+        grid-template-columns: auto auto;
+        justify-content: end;
+      }
+
+      .btn-secondary, .modal-actions .submit {
+        min-width: 160px;
+      }
+    }
+
+    @media (min-width: 900px) {
+      main {
+        grid-template-columns: minmax(330px, 390px) 1fr;
+        align-items: start;
+        gap: 18px;
+      }
+
+      .form-card {
+        position: sticky;
+        top: 112px;
+      }
+
+      .stats {
+        max-width: 420px;
+        justify-self: end;
+      }
+    }
   </style>
 </head>
 <body>
-  <header>
-    <h1>Encargos cocina <span class="today" id="today"></span></h1>
-    <div class="actions">
-      <button class="primary" id="btnNuevo" type="button">➕ Nuevo encargo</button>
-      <button class="danger"  id="btnVaciar" type="button">🗑 Vaciar día</button>
-    </div>
-    <div class="actions">
-      <button id="btnHoy"  type="button">📅 Hoy</button>
-      <button id="btnTodo" type="button">📋 Todo</button>
-      <span id="badgeCount" class="today"></span>
-    </div>
-  </header>
-
-  <main>
-    <section class="card" id="formCard">
-      <h2>Nuevo encargo</h2>
-      <form id="formEncargo">
-        <div class="full">
-          <label>Detalle</label>
-          <textarea id="descripcion" placeholder="Tortillas, Fritos, Bocatines" required></textarea>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-row">
+        <div class="brand">
+          <span class="eyebrow">Panel de cocina</span>
+          <h1>Encargos</h1>
         </div>
-        <div><label>Día</label><input id="fecha" type="date" required /></div>
-        <div><label>Hora</label><input id="hora" type="time" required /></div>
-        <div><label>Cliente</label><input id="nombre" type="text" required /></div>
-        <div><label>Teléfono</label><input id="telefono" type="tel" required /></div>
-        <div><label>Anotado por</label><input id="persona" type="text" placeholder="Nombre Trabajador" /></div>
-        <div><label>Notas</label><input id="notas" type="text" placeholder="Para Llevar, Alergias" /></div>
-        <button class="submit" type="submit">Guardar</button>
-      </form>
+        <span class="today" id="today">Hoy</span>
+      </div>
+
+      <div class="action-grid" aria-label="Acciones principales">
+        <button class="btn btn-primary" id="btnNuevo" type="button">Nuevo</button>
+        <button class="btn btn-filter is-active" id="btnTodo" type="button">Todo</button>
+        <button class="btn btn-filter" id="btnHoy" type="button">Hoy</button>
+        <button class="btn btn-danger" id="btnVaciar" type="button">Vaciar día</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <section class="hero-panel" aria-label="Resumen de encargos">
+      <div class="hero-copy">
+        <span class="eyebrow">Organización rápida</span>
+        <h1>Todo claro antes del servicio.</h1>
+        <p>Pedidos ordenados por hora, datos del cliente a mano y una vista limpia para trabajar rápido desde móvil, barra o cocina.</p>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <span>Visibles</span>
+          <strong id="statCount">0</strong>
+        </div>
+        <div class="stat">
+          <span>Próximo</span>
+          <strong id="statNext">--:--</strong>
+        </div>
+      </div>
     </section>
 
-    <section class="card">
-      <h2>Encargos</h2>
-      <div id="lista"></div>
-    </section>
-  </main>
+    <main>
+      <section class="card form-card" id="formCard">
+        <div class="card-head">
+          <h2>Nuevo encargo</h2>
+          <p class="card-subtitle">Anota lo importante sin ruido: pedido, hora, cliente y cualquier detalle de cocina.</p>
+        </div>
 
-  <!-- Modal Editar -->
-  <div id="editModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;align-items:center;justify-content:center;">
-    <div style="background:#1e2537;border:1px solid #334155;border-radius:14px;padding:14px;max-width:520px;width:92%;">
-      <h3 style="margin:0 0 .5rem 0">Editar encargo</h3>
-      <form id="editForm" style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem;">
-        <div style="grid-column:1/3">
-          <label style="font-size:.8rem;color:#94a3b8">Detalle</label>
+        <form id="formEncargo">
+          <div class="field field-full">
+            <label for="descripcion">Detalle del pedido</label>
+            <textarea id="descripcion" placeholder="Tortillas, fritos, bocatines..." required></textarea>
+          </div>
+
+          <div class="field">
+            <label for="fecha">Día</label>
+            <input id="fecha" type="date" required />
+          </div>
+
+          <div class="field">
+            <label for="hora">Hora</label>
+            <input id="hora" type="time" required />
+          </div>
+
+          <div class="field">
+            <label for="nombre">Cliente</label>
+            <input id="nombre" type="text" autocomplete="name" required />
+          </div>
+
+          <div class="field">
+            <label for="telefono">Teléfono</label>
+            <input id="telefono" type="tel" inputmode="tel" autocomplete="tel" required />
+          </div>
+
+          <div class="field">
+            <label for="persona">Anotado por</label>
+            <input id="persona" type="text" placeholder="Nombre del trabajador" />
+          </div>
+
+          <div class="field">
+            <label for="notas">Notas</label>
+            <input id="notas" type="text" placeholder="Para llevar, alergias..." />
+          </div>
+
+          <button class="submit" type="submit">Guardar encargo</button>
+        </form>
+      </section>
+
+      <section class="card list-card">
+        <div class="list-toolbar">
+          <div>
+            <h2>Lista de encargos</h2>
+            <p class="card-subtitle" id="badgeCount">Cargando encargos...</p>
+          </div>
+          <div class="search">
+            <label for="searchInput">Buscar</label>
+            <input id="searchInput" type="search" placeholder="Cliente, teléfono o pedido" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="list" id="lista">
+          <div class="empty">
+            <div>
+              <strong>Cargando encargos</strong>
+              <span>Conectando con la base de datos.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <section class="card history-card">
+      <div class="history-toolbar">
+        <div>
+          <h2>Historial mensual</h2>
+          <p class="card-subtitle" id="historySummary">Consulta los encargos guardados por mes y por día.</p>
+        </div>
+        <div class="field">
+          <label for="historyMonth">Mes</label>
+          <input id="historyMonth" type="month" />
+        </div>
+      </div>
+
+      <div class="history-list" id="historyList">
+        <div class="empty">
+          <div>
+            <strong>Cargando historial</strong>
+            <span>Preparando los encargos del mes.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="editModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 id="editTitle">Editar encargo</h3>
+        <p class="card-subtitle">Actualiza el pedido y guarda los cambios.</p>
+      </div>
+
+      <form id="editForm">
+        <div class="field field-full">
+          <label for="e-descripcion">Detalle del pedido</label>
           <textarea id="e-descripcion" required></textarea>
         </div>
-        <div><label style="font-size:.8rem;color:#94a3b8">Día</label><input id="e-fecha" type="date" required></div>
-        <div><label style="font-size:.8rem;color:#94a3b8">Hora</label><input id="e-hora" type="time" required></div>
-        <div><label style="font-size:.8rem;color:#94a3b8">Cliente</label><input id="e-nombre" type="text" required></div>
-        <div><label style="font-size:.8rem;color:#94a3b8">Teléfono</label><input id="e-telefono" type="tel" required></div>
-        <div><label style="font-size:.8rem;color:#94a3b8">Anotado por</label><input id="e-persona" type="text"></div>
-        <div><label style="font-size:.8rem;color:#94a3b8">Notas</label><input id="e-notas" type="text"></div>
-        <div style="grid-column:1/3;display:flex;gap:.5rem;justify-content:flex-end;margin-top:.3rem">
-          <button type="button" id="btnCancelEdit">Cancelar</button>
-          <button type="submit" class="primary">Guardar cambios</button>
+
+        <div class="field">
+          <label for="e-fecha">Día</label>
+          <input id="e-fecha" type="date" required />
+        </div>
+
+        <div class="field">
+          <label for="e-hora">Hora</label>
+          <input id="e-hora" type="time" required />
+        </div>
+
+        <div class="field">
+          <label for="e-nombre">Cliente</label>
+          <input id="e-nombre" type="text" required />
+        </div>
+
+        <div class="field">
+          <label for="e-telefono">Teléfono</label>
+          <input id="e-telefono" type="tel" required />
+        </div>
+
+        <div class="field">
+          <label for="e-persona">Anotado por</label>
+          <input id="e-persona" type="text" />
+        </div>
+
+        <div class="field">
+          <label for="e-notas">Notas</label>
+          <input id="e-notas" type="text" />
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="btnCancelEdit" class="btn-secondary">Cancelar</button>
+          <button type="submit" class="submit">Guardar cambios</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- ===== App moderna (modules) ===== -->
+  <div id="confirmModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-panel confirm-panel">
+      <div class="modal-head">
+        <h3 id="confirmTitle">Confirmar borrado</h3>
+      </div>
+
+      <div class="confirm-body">
+        <p id="confirmText">Esta acción no se puede deshacer.</p>
+        <div class="confirm-actions">
+          <button type="button" id="btnCancelDelete" class="btn-secondary">Cancelar</button>
+          <button type="button" id="btnConfirmDelete" class="btn btn-danger">Borrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
   <script type="module">
-    /* TU firebaseConfig */
     const firebaseConfig = {
       apiKey: "AIzaSyCwWNzBYuB59EYZAdO7EuTysIaFiRwRgVs",
       authDomain: "encargos-cocina.firebaseapp.com",
@@ -121,237 +1001,333 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-    // Inicialización
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const auth = getAuth(app);
     await signInAnonymously(auth);
-    enableIndexedDbPersistence(db).catch(()=>{});
+    enableIndexedDbPersistence(db).catch(() => {});
 
-    // UI: fecha cabecera
-    document.getElementById("today").textContent =
-      new Date().toLocaleDateString("es-ES",{weekday:"short", day:"2-digit", month:"short"});
+    const $ = (selector) => document.querySelector(selector);
+    const todayEl = $("#today");
+    const lista = $("#lista");
+    const badgeCount = $("#badgeCount");
+    const statCount = $("#statCount");
+    const statNext = $("#statNext");
+    const searchInput = $("#searchInput");
+    const historyMonth = $("#historyMonth");
+    const historyList = $("#historyList");
+    const historySummary = $("#historySummary");
+    const toast = $("#toast");
+    const filterButtons = [$("#btnTodo"), $("#btnHoy")];
+
+    const formatToday = () => new Date().toLocaleDateString("es-ES", {
+      weekday: "short",
+      day: "2-digit",
+      month: "short"
+    });
 
     const hoyStr = () => {
       const d = new Date();
-      const mm = String(d.getMonth()+1).padStart(2,'0');
-      const dd = String(d.getDate()).padStart(2,'0');
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
       return `${d.getFullYear()}-${mm}-${dd}`;
     };
 
-    // Colección y refs
-    const col   = collection(db, "encargos");
-    const lista = document.getElementById("lista");
-    const badgeCount = document.getElementById("badgeCount");
+    const monthStr = () => hoyStr().slice(0, 7);
 
-    // Estado
+    const formatDateLong = (value = "") => {
+      if (!value) return "Sin fecha";
+      const [year, month, day] = value.split("-").map(Number);
+      if (!year || !month || !day) return value;
+      return new Date(year, month - 1, day).toLocaleDateString("es-ES", {
+        weekday: "long",
+        day: "2-digit",
+        month: "long"
+      });
+    };
+
+    const formatMonthLong = (value = "") => {
+      const [year, month] = value.split("-").map(Number);
+      if (!year || !month) return "este mes";
+      return new Date(year, month - 1, 1).toLocaleDateString("es-ES", {
+        month: "long",
+        year: "numeric"
+      });
+    };
+
+    const escapeHTML = (value = "") => String(value)
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
+
+    const normalize = (value = "") => String(value).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+    const showToast = (message) => {
+      toast.textContent = message;
+      toast.classList.add("is-visible");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove("is-visible"), 2400);
+    };
+
+    todayEl.textContent = formatToday();
+    $("#fecha").value = hoyStr();
+    historyMonth.value = monthStr();
+
+    const col = collection(db, "encargos");
     let lastDocs = [];
+    let historyDocs = [];
+    let visibleDocs = [];
     let stop;
+    let stopHistory;
+    let activeView = "all";
 
-    // Render
-    function render(snap){
-      lastDocs = snap.docs;
-      badgeCount.textContent = `• ${snap.size} encargos`;
+    function setActiveView(view) {
+      activeView = view;
+      filterButtons.forEach((btn) => btn.classList.remove("is-active"));
+      (view === "today" ? $("#btnHoy") : $("#btnTodo")).classList.add("is-active");
+    }
 
-      if (snap.empty){
-        lista.innerHTML = "<p style='color:#94a3b8'>No hay encargos</p>";
+    function emptyState(title, text) {
+      return `
+        <div class="empty">
+          <div>
+            <strong>${escapeHTML(title)}</strong>
+            <span>${escapeHTML(text)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateSummary(docs) {
+      const total = docs.length;
+      const next = docs
+        .map((d) => d.data())
+        .filter((e) => e.fechaHora >= `${hoyStr()}T00:00`)
+        .sort((a, b) => String(a.fechaHora || "").localeCompare(String(b.fechaHora || "")))[0];
+
+      statCount.textContent = total;
+      statNext.textContent = next?.hora || "--:--";
+      badgeCount.textContent = total === 1 ? "1 encargo visible" : `${total} encargos visibles`;
+    }
+
+    function renderFromState() {
+      const term = normalize(searchInput.value.trim());
+      visibleDocs = term
+        ? lastDocs.filter((d) => {
+            const e = d.data();
+            return normalize(`${e.descripcion || ""} ${e.nombreCliente || ""} ${e.telefonoCliente || ""} ${e.notas || ""} ${e.persona || ""}`).includes(term);
+          })
+        : [...lastDocs];
+
+      updateSummary(visibleDocs);
+
+      if (!visibleDocs.length) {
+        lista.innerHTML = term
+          ? emptyState("No aparece ningún encargo", "Prueba con otro cliente, teléfono o detalle del pedido.")
+          : emptyState("No hay encargos", activeView === "today" ? "Hoy todavía no hay pedidos anotados." : "Cuando guardes uno, aparecerá aquí ordenado por fecha y hora.");
         return;
       }
 
-      lista.innerHTML = snap.docs.map(d=>{
+      lista.innerHTML = visibleDocs.map((d) => {
         const e = d.data();
+        const descripcion = escapeHTML(e.descripcion || "Pedido sin detalle");
+        const nombre = escapeHTML(e.nombreCliente || "Sin cliente");
+        const telefono = escapeHTML(e.telefonoCliente || "Sin teléfono");
+        const telefonoHref = escapeHTML(String(e.telefonoCliente || "").replace(/[^\d+]/g, ""));
+        const fecha = escapeHTML(e.fecha || "");
+        const hora = escapeHTML(e.hora || "--:--");
+        const notas = escapeHTML(e.notas || "");
+        const persona = escapeHTML(e.persona || "");
+
         return `
-          <div class="encargo">
-            <div class="line1">
-              <div>${e.descripcion || ""}</div>
-              <div class="hora">${e.hora || ""}</div>
+          <article class="encargo">
+            <div class="encargo-top">
+              <p class="pedido">${descripcion}</p>
+              <span class="hora">${hora}</span>
             </div>
-            <div class="meta">
-              👤 ${e.nombreCliente || ""} — 📞 ${e.telefonoCliente || ""}\n
-              📅 ${e.fecha || ""} ${e.notas ? `\n📝 ${e.notas}` : ""} ${e.persona ? `\n🧾 ${e.persona}` : ""}
+
+            <div class="meta-grid">
+              <div class="meta-item">
+                <span class="meta-label">Cliente</span>
+                <span class="meta-value">${nombre}</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Teléfono</span>
+                <span class="meta-value">${telefonoHref ? `<a href="tel:${telefonoHref}">${telefono}</a>` : telefono}</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Fecha</span>
+                <span class="meta-value">${fecha}</span>
+              </div>
+              ${notas ? `<div class="meta-item"><span class="meta-label">Notas</span><span class="meta-value">${notas}</span></div>` : ""}
+              ${persona ? `<div class="meta-item"><span class="meta-label">Anotado</span><span class="meta-value">${persona}</span></div>` : ""}
             </div>
-            <div style="margin-top:.5rem;display:flex;gap:.5rem">
-              <button class="delete" data-action="delete" data-id="${d.id}">Borrar</button>
-              <button class="edit"   data-action="edit"   data-id="${d.id}">Editar</button>
+
+            <div class="card-actions">
+              <button class="mini-btn edit" data-action="edit" data-id="${d.id}" type="button">Editar</button>
+              <button class="mini-btn delete" data-action="delete" data-id="${d.id}" type="button">Borrar</button>
             </div>
-          </div>
+          </article>
         `;
       }).join("");
     }
 
-    // Delegación de eventos (borrar/editar)
-    lista.addEventListener("click", (ev)=>{
+    function render(snap) {
+      lastDocs = snap.docs;
+      renderFromState();
+    }
+
+    function renderHistory() {
+      const selectedMonth = historyMonth.value || monthStr();
+      const monthDocs = historyDocs
+        .filter((d) => String(d.data().fecha || "").startsWith(selectedMonth))
+        .sort((a, b) => String(a.data().fechaHora || "").localeCompare(String(b.data().fechaHora || "")));
+
+      historySummary.textContent = monthDocs.length === 1
+        ? `1 encargo en ${formatMonthLong(selectedMonth)}`
+        : `${monthDocs.length} encargos en ${formatMonthLong(selectedMonth)}`;
+
+      if (!monthDocs.length) {
+        historyList.innerHTML = emptyState("No hay encargos en este mes", "Cambia de mes o guarda nuevos encargos para verlos aquí.");
+        return;
+      }
+
+      const groups = monthDocs.reduce((acc, docSnap) => {
+        const fecha = docSnap.data().fecha || "Sin fecha";
+        if (!acc.has(fecha)) acc.set(fecha, []);
+        acc.get(fecha).push(docSnap);
+        return acc;
+      }, new Map());
+
+      historyList.innerHTML = [...groups.entries()].map(([fecha, docs]) => `
+        <section class="history-day">
+          <div class="history-day-head">
+            <span>${escapeHTML(formatDateLong(fecha))}</span>
+            <span class="history-count">${docs.length}</span>
+          </div>
+          ${docs.map((d) => {
+            const e = d.data();
+            const detalle = escapeHTML(e.descripcion || "Pedido sin detalle");
+            const cliente = escapeHTML(e.nombreCliente || "Sin cliente");
+            const telefono = escapeHTML(e.telefonoCliente || "");
+            const notas = escapeHTML(e.notas || "");
+            return `
+              <div class="history-item">
+                <span class="history-time">${escapeHTML(e.hora || "--:--")}</span>
+                <div class="history-detail">
+                  ${detalle}
+                  <span class="history-meta">${cliente}${telefono ? ` · ${telefono}` : ""}${notas ? ` · ${notas}` : ""}</span>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </section>
+      `).join("");
+    }
+
+    function subscribeHistory() {
+      if (stopHistory) stopHistory();
+      stopHistory = onSnapshot(query(col, orderBy("fechaHora")), (snap) => {
+        historyDocs = snap.docs;
+        renderHistory();
+      }, () => {
+        historyList.innerHTML = emptyState("No se ha podido cargar el historial", "Revisa la conexión o los permisos de Firebase.");
+      });
+    }
+
+    historyMonth.addEventListener("change", renderHistory);
+
+    const confirmModal = $("#confirmModal");
+    const confirmText = $("#confirmText");
+    const btnCancelDelete = $("#btnCancelDelete");
+    const btnConfirmDelete = $("#btnConfirmDelete");
+    let pendingConfirm = null;
+
+    function askDeleteConfirmation(message) {
+      confirmText.textContent = message;
+      confirmModal.classList.add("is-open");
+
+      return new Promise((resolve) => {
+        pendingConfirm = resolve;
+      });
+    }
+
+    function closeDeleteConfirmation(answer) {
+      if (!pendingConfirm) return;
+      const resolve = pendingConfirm;
+      pendingConfirm = null;
+      confirmModal.classList.remove("is-open");
+      resolve(answer);
+    }
+
+    btnCancelDelete.addEventListener("click", () => closeDeleteConfirmation(false));
+    btnConfirmDelete.addEventListener("click", () => closeDeleteConfirmation(true));
+    confirmModal.addEventListener("click", (ev) => {
+      if (ev.target === confirmModal) closeDeleteConfirmation(false);
+    });
+
+    lista.addEventListener("click", async (ev) => {
       const btn = ev.target.closest("button[data-action]");
-      if(!btn) return;
+      if (!btn) return;
+
       const id = btn.dataset.id;
       const action = btn.dataset.action;
-      if(action === "delete"){
-        deleteDoc(doc(db,"encargos", id));
-      } else if(action === "edit"){
-        const enc = lastDocs.find(x=>x.id===id);
+
+      if (action === "delete") {
+        const enc = lastDocs.find((x) => x.id === id);
+        const detalle = enc?.data()?.descripcion || "este encargo";
+        const confirmed = await askDeleteConfirmation(`¿Seguro que quieres borrar "${detalle}"? Esta acción no se puede deshacer.`);
+        if (!confirmed) return;
+        await deleteDoc(doc(db, "encargos", id));
+        showToast("Encargo borrado");
+        return;
+      }
+
+      if (action === "edit") {
+        const enc = lastDocs.find((x) => x.id === id);
         if (enc) openEdit(enc);
       }
     });
 
-    // Suscripciones
-    function subscribeAll(){
+    function subscribeAll() {
       if (stop) stop();
-      const q = query(col, orderBy("fechaHora"));
-      stop = onSnapshot(q, render);
-    }
-    function subscribeToday(){
-      if (stop) stop();
-      const start = `${hoyStr()}T00:00`;
-      const end   = `${hoyStr()}T23:59`;
-      const q = query(
-        col, orderBy("fechaHora"),
-        where("fechaHora", ">=", start),
-        where("fechaHora", "<=", end)
-      );
-      stop = onSnapshot(q, render);
-    }
-
-    document.getElementById("btnHoy").onclick  = subscribeToday;
-    document.getElementById("btnTodo").onclick = subscribeAll;
-
-    // Guardar
-    document.getElementById("formEncargo").addEventListener("submit", async (e)=>{
-      e.preventDefault();
-      const f = e.target;
-      const fechaHora = `${f.fecha.value}T${f.hora.value}`;
-      await addDoc(col, {
-        descripcion:     f.descripcion.value.trim(),
-        fecha:           f.fecha.value,
-        hora:            f.hora.value,
-        fechaHora,
-        nombreCliente:   f.nombre.value.trim(),
-        telefonoCliente: f.telefono.value.trim(),
-        persona:         f.persona.value.trim(),
-        notas:           f.notas.value.trim(),
-        creado:          serverTimestamp()
+      setActiveView("all");
+      stop = onSnapshot(query(col, orderBy("fechaHora")), render, () => {
+        lista.innerHTML = emptyState("No se han podido cargar", "Revisa la conexión o los permisos de Firebase.");
       });
-      f.reset();
+    }
+
+    function subscribeToday() {
+      if (stop) stop();
+      setActiveView("today");
+      const start = `${hoyStr()}T00:00`;
+      const end = `${hoyStr()}T23:59`;
+      stop = onSnapshot(
+        query(col, orderBy("fechaHora"), where("fechaHora", ">=", start), where("fechaHora", "<=", end)),
+        render,
+        () => {
+          lista.innerHTML = emptyState("No se han podido cargar", "Revisa la conexión o los permisos de Firebase.");
+        }
+      );
+    }
+
+    $("#btnHoy").addEventListener("click", subscribeToday);
+    $("#btnTodo").addEventListener("click", subscribeAll);
+    searchInput.addEventListener("input", renderFromState);
+
+    $("#btnNuevo").addEventListener("click", () => {
+      $("#formCard").scrollIntoView({ behavior: "smooth", block: "start" });
+      setTimeout(() => $("#descripcion").focus(), 320);
     });
 
-    // Vaciar día (borra los visibles)
-    document.getElementById("btnVaciar").onclick = async ()=>{
-      if (!confirm("¿Borrar TODOS los encargos visibles?")) return;
-      for (const d of lastDocs){ await deleteDoc(doc(db,"encargos", d.id)); }
-    };
-
-    // Modal edición
-    const editModal = document.getElementById("editModal");
-    const editForm  = document.getElementById("editForm");
-    let editingId = null;
-
-    const openEdit = (enc)=>{
-      editingId = enc.id;
-      const e = enc.data();
-      document.getElementById("e-descripcion").value = e.descripcion || "";
-      document.getElementById("e-fecha").value       = e.fecha || "";
-      document.getElementById("e-hora").value        = e.hora || "";
-      document.getElementById("e-nombre").value      = e.nombreCliente || "";
-      document.getElementById("e-telefono").value    = e.telefonoCliente || "";
-      document.getElementById("e-persona").value     = e.persona || "";
-      document.getElementById("e-notas").value       = e.notas || "";
-      editModal.style.display = "flex";
-    };
-    const closeEdit = ()=>{ editingId=null; editModal.style.display="none"; };
-    document.getElementById("btnCancelEdit").onclick = closeEdit;
-
-    editForm.onsubmit = async (ev)=>{
-      ev.preventDefault();
-      if(!editingId) return;
-      const fecha = document.getElementById("e-fecha").value;
-      const hora  = document.getElementById("e-hora").value;
-      const fechaHora = `${fecha}T${hora}`;
-      await updateDoc(doc(db,"encargos", editingId),{
-        descripcion:     document.getElementById("e-descripcion").value.trim(),
-        fecha, hora, fechaHora,
-        nombreCliente:   document.getElementById("e-nombre").value.trim(),
-        telefonoCliente: document.getElementById("e-telefono").value.trim(),
-        persona:         document.getElementById("e-persona").value.trim(),
-        notas:           document.getElementById("e-notas").value.trim()
-      });
-      closeEdit();
-    };
-
-    // ARRANQUE: TODO (más robusto si la fecha del dispositivo no coincide)
-    subscribeAll();
-
-  </script>
-
-  <!-- ===== Fallback para navegadores antiguos (sin modules) ===== -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" nomodule></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" nomodule></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" nomodule></script>
-  <script nomodule>
-    const firebaseConfig = {
-      apiKey: "AIzaSyCwWNzBYuB59EYZAdO7EuTysIaFiRwRgVs",
-      authDomain: "encargos-cocina.firebaseapp.com",
-      projectId: "encargos-cocina",
-      storageBucket: "encargos-cocina.firebasestorage.app",
-      messagingSenderId: "147677552505",
-      appId: "1:147677552505:web:ab956b3fb56eccd46419a8",
-      measurementId: "G-2QGJNLDQGK"
-    };
-
-    firebase.initializeApp(firebaseConfig);
-    const auth = firebase.auth();
-    auth.signInAnonymously().catch(()=>{});
-    const db = firebase.firestore();
-    db.enablePersistence().catch(()=>{});
-
-    const lista = document.getElementById("lista");
-    const badge = document.getElementById("badgeCount");
-    const col   = db.collection("encargos");
-
-    const hoyStr = () => {
-      const d = new Date();
-      const mm = String(d.getMonth()+1).padStart(2,'0');
-      const dd = String(d.getDate()).padStart(2,'0');
-      return `${d.getFullYear()}-${mm}-${dd}`;
-    };
-
-    function renderSnap(snap){
-      badge.textContent = `• ${snap.size} encargos`;
-      if (snap.empty){ lista.innerHTML = "<p style='color:#94a3b8'>No hay encargos</p>"; return; }
-      lista.innerHTML = snap.docs.map(d=>{
-        const e = d.data();
-        return `
-          <div class="encargo">
-            <div class="line1">
-              <div>${e.descripcion||""}</div>
-              <div class="hora">${e.hora||""}</div>
-            </div>
-            <div class="meta">
-              👤 ${e.nombreCliente||""} — 📞 ${e.telefonoCliente||""}<br>
-              📅 ${e.fecha||""} ${e.notas?`📝 ${e.notas}`:""} ${e.persona?`🧾 ${e.persona}`:""}
-            </div>
-            <div style="margin-top:.5rem;display:flex;gap:.5rem">
-              <button class="delete" data-id="${d.id}">Borrar</button>
-            </div>
-          </div>`;
-      }).join("");
-    }
-
-    let unsub;
-    function subscribeAll(){ if (unsub) unsub(); unsub = col.orderBy("fechaHora").onSnapshot(renderSnap); }
-    function subscribeToday(){
-      if (unsub) unsub();
-      const start = `${hoyStr()}T00:00`;
-      const end   = `${hoyStr()}T23:59`;
-      unsub = col.where("fechaHora", ">=", start).where("fechaHora", "<=", end).orderBy("fechaHora").onSnapshot(renderSnap);
-    }
-
-    document.getElementById("btnHoy").onclick  = subscribeToday;
-    document.getElementById("btnTodo").onclick = subscribeAll;
-
-    document.getElementById("formEncargo").addEventListener("submit", async (e)=>{
+    $("#formEncargo").addEventListener("submit", async (e) => {
       e.preventDefault();
       const f = e.target;
       const fechaHora = `${f.fecha.value}T${f.hora.value}`;
-      await col.add({
+
+      await addDoc(col, {
         descripcion: f.descripcion.value.trim(),
         fecha: f.fecha.value,
         hora: f.hora.value,
@@ -360,18 +1336,95 @@
         telefonoCliente: f.telefono.value.trim(),
         persona: f.persona.value.trim(),
         notas: f.notas.value.trim(),
-        creado: firebase.firestore.FieldValue.serverTimestamp()
+        creado: serverTimestamp()
       });
+
+      const persona = f.persona.value;
       f.reset();
+      f.fecha.value = hoyStr();
+      f.persona.value = persona;
+      showToast("Encargo guardado");
     });
 
-    document.getElementById("lista").addEventListener("click",(ev)=>{
-      const id = ev.target?.dataset?.id;
-      if (ev.target.matches(".delete") && id){ col.doc(id).delete(); }
+    $("#btnVaciar").addEventListener("click", async () => {
+      if (!visibleDocs.length) {
+        showToast("No hay encargos visibles para borrar");
+        return;
+      }
+
+      const confirmed = await askDeleteConfirmation(`¿Seguro que quieres borrar ${visibleDocs.length} encargos visibles? Esta acción no se puede deshacer.`);
+      if (!confirmed) return;
+
+      for (const d of visibleDocs) {
+        await deleteDoc(doc(db, "encargos", d.id));
+      }
+      showToast("Encargos visibles borrados");
     });
 
-    // Arranque robusto
+    const editModal = $("#editModal");
+    const editForm = $("#editForm");
+    let editingId = null;
+
+    const openEdit = (enc) => {
+      editingId = enc.id;
+      const e = enc.data();
+      $("#e-descripcion").value = e.descripcion || "";
+      $("#e-fecha").value = e.fecha || "";
+      $("#e-hora").value = e.hora || "";
+      $("#e-nombre").value = e.nombreCliente || "";
+      $("#e-telefono").value = e.telefonoCliente || "";
+      $("#e-persona").value = e.persona || "";
+      $("#e-notas").value = e.notas || "";
+      editModal.classList.add("is-open");
+      setTimeout(() => $("#e-descripcion").focus(), 80);
+    };
+
+    const closeEdit = () => {
+      editingId = null;
+      editModal.classList.remove("is-open");
+    };
+
+    $("#btnCancelEdit").addEventListener("click", closeEdit);
+    editModal.addEventListener("click", (ev) => {
+      if (ev.target === editModal) closeEdit();
+    });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape" && editModal.classList.contains("is-open")) closeEdit();
+      if (ev.key === "Escape" && confirmModal.classList.contains("is-open")) closeDeleteConfirmation(false);
+    });
+
+    editForm.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      if (!editingId) return;
+
+      const fecha = $("#e-fecha").value;
+      const hora = $("#e-hora").value;
+      const fechaHora = `${fecha}T${hora}`;
+
+      await updateDoc(doc(db, "encargos", editingId), {
+        descripcion: $("#e-descripcion").value.trim(),
+        fecha,
+        hora,
+        fechaHora,
+        nombreCliente: $("#e-nombre").value.trim(),
+        telefonoCliente: $("#e-telefono").value.trim(),
+        persona: $("#e-persona").value.trim(),
+        notas: $("#e-notas").value.trim()
+      });
+
+      closeEdit();
+      showToast("Cambios guardados");
+    });
+
     subscribeAll();
+    subscribeHistory();
+  </script>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" nomodule></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" nomodule></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" nomodule></script>
+  <script nomodule>
+    alert("Este panel necesita un navegador moderno para funcionar correctamente.");
   </script>
 </body>
 </html>
