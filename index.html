@@ -70,6 +70,133 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    body.intro-active {
+      overflow: hidden;
+    }
+
+    .quiroz-intro {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: grid;
+      place-items: center;
+      color: #f5eee3;
+      background:
+        radial-gradient(circle at 50% 52%, rgba(156, 96, 42, .24), transparent 34%),
+        #050403;
+      overflow: hidden;
+      isolation: isolate;
+      transition: opacity .72s cubic-bezier(.45, 0, .2, 1), visibility .72s;
+    }
+
+    .quiroz-intro::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        linear-gradient(rgba(255, 255, 255, .025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, .02) 1px, transparent 1px),
+        radial-gradient(circle, transparent 48%, rgba(0, 0, 0, .72) 100%);
+      background-size: 54px 54px, 54px 54px, auto;
+    }
+
+    .quiroz-intro.is-exiting {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .quiroz-intro__art {
+      position: absolute;
+      inset: -8%;
+      width: 116%;
+      height: 116%;
+      object-fit: contain;
+      object-position: center;
+      opacity: 0;
+      filter: blur(18px) brightness(.38) saturate(.55);
+      transform: scale(.12) translateZ(0);
+      animation: quiroz-approach 3.55s cubic-bezier(.16, .78, .18, 1) forwards;
+      will-change: transform, filter, opacity;
+    }
+
+    .quiroz-intro__shine {
+      position: absolute;
+      z-index: 1;
+      inset: -40%;
+      background: linear-gradient(112deg, transparent 42%, rgba(255, 231, 188, .16) 49%, transparent 57%);
+      transform: translateX(-58%);
+      animation: quiroz-shine 3.2s ease-in-out .45s forwards;
+      pointer-events: none;
+    }
+
+    .quiroz-intro__meta {
+      position: absolute;
+      z-index: 4;
+      left: clamp(22px, 4vw, 58px);
+      right: clamp(22px, 4vw, 58px);
+      bottom: clamp(24px, 5vh, 52px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      padding-top: 12px;
+      color: rgba(239, 221, 193, .46);
+      border-top: 1px solid rgba(208, 166, 99, .28);
+      font-size: .56rem;
+      font-weight: 750;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      opacity: 0;
+      animation: intro-meta-in .55s ease-out 2.35s forwards;
+    }
+
+    .quiroz-intro__meta strong {
+      color: #d8b477;
+      font-size: .65rem;
+    }
+
+    .quiroz-intro__skip {
+      position: absolute;
+      z-index: 5;
+      top: clamp(20px, 4vw, 46px);
+      right: clamp(20px, 4vw, 52px);
+      padding: 8px 0;
+      color: rgba(239, 221, 193, .62);
+      background: transparent;
+      border-bottom: 1px solid rgba(208, 166, 99, .38);
+      font-size: .56rem;
+      font-weight: 750;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      transition: color .2s ease, border-color .2s ease;
+    }
+
+    .quiroz-intro__skip:hover,
+    .quiroz-intro__skip:focus-visible {
+      color: #f3d59d;
+      border-color: #d0a663;
+      outline: 0;
+    }
+
+    @keyframes quiroz-approach {
+      0% { opacity: 0; transform: scale(.12) translateZ(0); filter: blur(18px) brightness(.38) saturate(.55); }
+      18% { opacity: .7; }
+      72% { opacity: 1; filter: blur(1px) brightness(.92) saturate(.82); }
+      100% { opacity: 1; transform: scale(1.08) translateZ(0); filter: blur(0) brightness(1.06) saturate(.92); }
+    }
+
+    @keyframes quiroz-shine {
+      to { transform: translateX(58%); }
+    }
+
+    @keyframes intro-meta-in {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     .app-shell {
       width: min(1160px, 100%);
       margin: 0 auto;
@@ -1059,10 +1186,66 @@
       .ticket-stack {
         animation: none;
       }
+
+      .quiroz-intro {
+        transition-duration: .25s;
+      }
+
+      .quiroz-intro__art {
+        opacity: 1;
+        filter: none;
+        transform: scale(.88);
+        animation: none;
+      }
+
+      .quiroz-intro__shine,
+      .quiroz-intro__meta {
+        animation: none;
+      }
     }
   </style>
 </head>
 <body>
+  <div class="quiroz-intro" id="quirozIntro" role="dialog" aria-modal="true" aria-label="Presentación visual de Quiroz">
+    <img class="quiroz-intro__art" src="./quiroz-sculpture.webp" alt="Escultura dorada de la identidad Quiroz" />
+    <div class="quiroz-intro__shine" aria-hidden="true"></div>
+    <div class="quiroz-intro__meta" aria-hidden="true">
+      <span>Identidad en movimiento</span>
+      <strong>QUIROZ / ENCARGOS</strong>
+    </div>
+    <button class="quiroz-intro__skip" id="skipQuirozIntro" type="button">Saltar introducción</button>
+  </div>
+
+  <script>
+    (() => {
+      const intro = document.getElementById("quirozIntro");
+      const skip = document.getElementById("skipQuirozIntro");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let closeTimer;
+      let removeTimer;
+
+      const closeIntro = () => {
+        if (!intro || intro.classList.contains("is-exiting")) return;
+        window.clearTimeout(closeTimer);
+        intro.classList.add("is-exiting");
+        document.body.classList.remove("intro-active");
+        removeTimer = window.setTimeout(() => intro.remove(), reducedMotion ? 260 : 760);
+      };
+
+      document.body.classList.add("intro-active");
+      closeTimer = window.setTimeout(closeIntro, reducedMotion ? 500 : 3850);
+      skip?.addEventListener("click", closeIntro);
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeIntro();
+      }, { once: true });
+
+      window.addEventListener("pagehide", () => {
+        window.clearTimeout(closeTimer);
+        window.clearTimeout(removeTimer);
+      }, { once: true });
+    })();
+  </script>
+
   <div class="topbar">
     <div class="topbar-inner">
       <div class="brand-row">
