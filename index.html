@@ -81,25 +81,20 @@
       display: grid;
       place-items: center;
       color: #f5eee3;
-      background:
-        radial-gradient(circle at 50% 52%, rgba(156, 96, 42, .24), transparent 34%),
-        #050403;
+      background: #050403;
       overflow: hidden;
       isolation: isolate;
-      transition: opacity .72s cubic-bezier(.45, 0, .2, 1), visibility .72s;
+      transition: opacity .8s cubic-bezier(.45, 0, .2, 1), visibility .8s;
     }
 
     .quiroz-intro::before {
       content: "";
       position: absolute;
       inset: 0;
-      z-index: 2;
       pointer-events: none;
       background:
-        linear-gradient(rgba(255, 255, 255, .025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, .02) 1px, transparent 1px),
-        radial-gradient(circle, transparent 48%, rgba(0, 0, 0, .72) 100%);
-      background-size: 54px 54px, 54px 54px, auto;
+        radial-gradient(circle at 50% 43%, rgba(58, 37, 22, .5), transparent 48%),
+        linear-gradient(120deg, rgba(208, 166, 99, .03), transparent 36%);
     }
 
     .quiroz-intro.is-exiting {
@@ -108,55 +103,230 @@
       pointer-events: none;
     }
 
-    .quiroz-intro__art {
+    .quiroz-intro__stage {
+      position: relative;
+      width: min(92vw, 980px);
+      height: min(82vh, 700px);
+    }
+
+    .studio-logo-reveal {
       position: absolute;
-      inset: -8%;
-      width: 116%;
-      height: 116%;
-      object-fit: contain;
-      object-position: center;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #f4ede1;
+      isolation: isolate;
+    }
+
+    .studio-reveal-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(208, 166, 99, .06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(208, 166, 99, .06) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(circle, #000, transparent 75%);
+      opacity: .72;
+    }
+
+    .studio-reveal-mark {
+      position: relative;
+      width: clamp(145px, 24%, 210px);
+      aspect-ratio: 1;
+      margin-bottom: 14px;
+    }
+
+    .studio-reveal-mark svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 0 10px rgba(208, 166, 99, .27));
+    }
+
+    .studio-reveal-mark svg > * {
+      fill: none;
+      stroke: #d8ad68;
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
       opacity: 0;
-      filter: blur(18px) brightness(.38) saturate(.55);
-      transform: scale(.12) translateZ(0);
-      animation: quiroz-approach 4.7s cubic-bezier(.16, .78, .18, 1) forwards;
-      will-change: transform, filter, opacity;
     }
 
-    .quiroz-intro__shine {
+    .studio-q-circle { stroke-dasharray: 455; stroke-dashoffset: 455; }
+    .studio-q-tail { stroke-dasharray: 165; stroke-dashoffset: 165; }
+    .studio-branch { stroke-dasharray: 75; stroke-dashoffset: 75; }
+
+    .studio-reveal-mark svg .studio-leaf {
+      fill: #d8ad68;
+      stroke-width: 0;
+      transform-origin: center;
+      transform: scale(0);
+    }
+
+    .studio-gold-arrival {
       position: absolute;
-      z-index: 1;
-      inset: -40%;
-      background: linear-gradient(112deg, transparent 42%, rgba(255, 231, 188, .16) 49%, transparent 57%);
-      transform: translateX(-58%);
-      animation: quiroz-shine 4.1s ease-in-out .55s forwards;
-      pointer-events: none;
+      z-index: 5;
+      left: -230%;
+      top: 50%;
+      width: 220%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #d8ad68 70%, #fff2c4);
+      opacity: 0;
+      filter: drop-shadow(0 0 7px #d8ad68);
     }
 
-    .quiroz-intro__meta {
+    .studio-final-mark {
+      position: absolute;
+      z-index: 3;
+      inset: 12%;
+      width: 76%;
+      height: 76%;
+      object-fit: contain;
+      opacity: 0;
+      transform: scale(.92);
+      mix-blend-mode: screen;
+    }
+
+    .studio-mark-glint {
+      position: absolute;
+      z-index: 6;
+      inset: -10%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, .33), rgba(216, 173, 104, .25) 20%, transparent 66%);
+      opacity: 0;
+      transform: scale(.35);
+    }
+
+    .studio-wordmark {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      perspective: 900px;
+      transform-style: preserve-3d;
+    }
+
+    .studio-quiroz-letters {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      gap: clamp(12px, 2vw, 28px);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(42px, 6vw, 84px);
+      line-height: 1;
+      letter-spacing: .08em;
+      perspective: 900px;
+      transform-style: preserve-3d;
+    }
+
+    .studio-quiroz-letters span {
+      position: relative;
+      display: inline-block;
+      opacity: 0;
+      filter: blur(5px);
+      transform-style: preserve-3d;
+      will-change: transform, opacity, filter, color;
+    }
+
+    .studio-quiroz-letters span::after {
+      content: attr(data-letter);
+      position: absolute;
+      inset: 0;
+      color: #d8ad68;
+      opacity: 0;
+      filter: blur(7px);
+      transform: translateZ(-35px) scale(1.12);
+    }
+
+    .studio-quiroz-letters span:nth-child(1) { --tx: -180px; --ty: -70px; --rot: -16deg; }
+    .studio-quiroz-letters span:nth-child(2) { --tx: -90px; --ty: 95px; --rot: 11deg; }
+    .studio-quiroz-letters span:nth-child(3) { --tx: -25px; --ty: -125px; --rot: -8deg; }
+    .studio-quiroz-letters span:nth-child(4) { --tx: 35px; --ty: 120px; --rot: 13deg; }
+    .studio-quiroz-letters span:nth-child(5) { --tx: 105px; --ty: -85px; --rot: -12deg; }
+    .studio-quiroz-letters span:nth-child(6) { --tx: 190px; --ty: 55px; --rot: 18deg; }
+
+    .studio-letter-flare {
+      position: absolute;
+      z-index: -1;
+      left: 50%;
+      top: 48%;
+      width: 0;
+      height: 38%;
+      transform: translate(-50%, -50%) skewX(-18deg);
+      background: linear-gradient(90deg, transparent, rgba(216, 173, 104, .12) 45%, rgba(255, 255, 255, .2) 50%, rgba(216, 173, 104, .12) 55%, transparent);
+      filter: blur(9px);
+      opacity: 0;
+    }
+
+    .studio-subtitle {
+      margin-top: 12px;
+      color: #d8ad68;
+      text-transform: uppercase;
+      letter-spacing: .5em;
+      font-size: clamp(10px, 1.2vw, 15px);
+      opacity: 0;
+      transform: translateY(12px);
+    }
+
+    .studio-wordmark p {
+      margin: 18px 0 0;
+      color: rgba(255, 255, 255, .44);
+      text-transform: uppercase;
+      letter-spacing: .22em;
+      font-size: 7px;
+      opacity: 0;
+    }
+
+    .studio-reveal-caption {
       position: absolute;
       z-index: 4;
-      left: clamp(22px, 4vw, 58px);
-      right: clamp(22px, 4vw, 58px);
-      bottom: clamp(24px, 5vh, 52px);
+      left: 4%;
+      right: 4%;
+      bottom: 18px;
       display: flex;
-      align-items: flex-end;
       justify-content: space-between;
-      gap: 20px;
-      padding-top: 12px;
-      color: rgba(239, 221, 193, .46);
-      border-top: 1px solid rgba(208, 166, 99, .28);
-      font-size: .56rem;
-      font-weight: 750;
-      letter-spacing: .2em;
+      padding-top: 11px;
+      color: rgba(255, 255, 255, .34);
+      border-top: 1px solid rgba(208, 166, 99, .21);
       text-transform: uppercase;
-      opacity: 0;
-      animation: intro-meta-in .55s ease-out 3.35s forwards;
+      letter-spacing: .17em;
+      font-size: 7px;
     }
 
-    .quiroz-intro__meta strong {
-      color: #d8b477;
-      font-size: .65rem;
+    .studio-reveal-caption span { color: #d8ad68; }
+
+    .quiroz-intro.is-live .studio-quiroz-letters span { animation: letter-gather 1.25s cubic-bezier(.16, .78, .18, 1) calc(.08s + var(--letter) * .065s) forwards; }
+    .quiroz-intro.is-live .studio-quiroz-letters span::after { animation: letter-echo .9s ease-out calc(.32s + var(--letter) * .065s) forwards; }
+    .quiroz-intro.is-live .studio-letter-flare { animation: letter-flare .9s 1.05s ease-out forwards; }
+    .quiroz-intro.is-live .studio-subtitle { animation: subtitle-reveal .7s 1.38s forwards; }
+    .quiroz-intro.is-live .studio-wordmark p { animation: subtitle-reveal .65s 1.62s forwards; }
+    .quiroz-intro.is-live .studio-gold-arrival { animation: gold-arrival .82s 1.9s ease-out forwards; }
+    .quiroz-intro.is-live .studio-q-circle { animation: line-draw 1.15s 2.34s ease-in-out forwards; }
+    .quiroz-intro.is-live .studio-q-tail { animation: line-draw .7s 3.18s ease-out forwards; }
+    .quiroz-intro.is-live .studio-branch { animation: line-draw .55s 3.48s ease-out forwards; }
+    .quiroz-intro.is-live .studio-leaf { animation: leaf-bloom .38s 3.7s ease-out forwards; }
+    .quiroz-intro.is-live .studio-leaf.leaf-two { animation-delay: 3.84s; }
+    .quiroz-intro.is-live .studio-leaf.leaf-three { animation-delay: 3.98s; }
+    .quiroz-intro.is-live .studio-final-mark { animation: final-mark .65s 4.15s ease-out forwards; }
+    .quiroz-intro.is-live .studio-mark-glint { animation: logo-glint .95s 4.48s ease-out forwards; }
+
+    @keyframes letter-gather {
+      0% { opacity: 0; color: #d8ad68; filter: blur(9px); transform: translate3d(var(--tx), var(--ty), -240px) rotateX(68deg) rotateY(var(--rot)) scale(.48); }
+      52% { opacity: .82; color: #f2c87f; filter: blur(1px); transform: translate3d(6px, -4px, 28px) rotateX(-7deg) scale(1.07); text-shadow: 0 0 24px rgba(216, 173, 104, .46); }
+      100% { opacity: 1; color: #f4ede1; filter: blur(0); transform: none; }
     }
+
+    @keyframes letter-echo { 0% { opacity: 0; transform: translateZ(-60px) scale(1.3); } 35% { opacity: .6; } 100% { opacity: 0; transform: translateZ(25px) scale(.98); } }
+    @keyframes letter-flare { 0% { width: 0; opacity: 0; } 40% { width: 115%; opacity: 1; } 100% { width: 145%; opacity: 0; } }
+    @keyframes subtitle-reveal { to { opacity: 1; transform: none; } }
+    @keyframes gold-arrival { 0% { opacity: 0; transform: translateX(-20%); } 35% { opacity: 1; } 100% { opacity: 0; transform: translateX(120%); } }
+    @keyframes line-draw { 0% { opacity: 1; } 100% { opacity: 1; stroke-dashoffset: 0; } }
+    @keyframes leaf-bloom { to { opacity: 1; transform: scale(1); } }
+    @keyframes final-mark { to { opacity: 1; transform: scale(1); } }
+    @keyframes logo-glint { 0% { opacity: 0; transform: scale(.35); } 42% { opacity: 1; } 100% { opacity: 0; transform: scale(1.35); } }
 
     .quiroz-intro__skip {
       position: absolute;
@@ -179,22 +349,6 @@
       color: #f3d59d;
       border-color: #d0a663;
       outline: 0;
-    }
-
-    @keyframes quiroz-approach {
-      0% { opacity: 0; transform: scale(.12) translateZ(0); filter: blur(18px) brightness(.38) saturate(.55); }
-      18% { opacity: .7; }
-      72% { opacity: 1; filter: blur(1px) brightness(.92) saturate(.82); }
-      100% { opacity: 1; transform: scale(1.08) translateZ(0); filter: blur(0) brightness(1.06) saturate(.92); }
-    }
-
-    @keyframes quiroz-shine {
-      to { transform: translateX(58%); }
-    }
-
-    @keyframes intro-meta-in {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
     }
 
     .app-shell {
@@ -1176,6 +1330,37 @@
         width: 16px;
         height: 16px;
       }
+
+      .quiroz-intro__stage {
+        width: 100vw;
+        height: 82vh;
+      }
+
+      .studio-reveal-mark {
+        width: 138px;
+        margin-bottom: 8px;
+      }
+
+      .studio-quiroz-letters {
+        gap: 10px;
+        font-size: 42px;
+      }
+
+      .studio-subtitle {
+        margin-top: 8px;
+        font-size: 9px;
+      }
+
+      .studio-wordmark p {
+        margin-top: 12px;
+        font-size: 5px;
+      }
+
+      .studio-reveal-caption {
+        left: 20px;
+        right: 20px;
+        bottom: 13px;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1191,27 +1376,58 @@
         transition-duration: .25s;
       }
 
-      .quiroz-intro__art {
-        opacity: 1;
-        filter: none;
-        transform: scale(.88);
-        animation: none;
+      .studio-quiroz-letters span,
+      .studio-subtitle,
+      .studio-wordmark p,
+      .studio-reveal-mark svg > *,
+      .studio-final-mark {
+        animation: none !important;
+        opacity: 1 !important;
+        filter: none !important;
+        transform: none !important;
+        stroke-dashoffset: 0 !important;
       }
 
-      .quiroz-intro__shine,
-      .quiroz-intro__meta {
-        animation: none;
+      .studio-gold-arrival,
+      .studio-mark-glint {
+        display: none;
       }
     }
   </style>
 </head>
 <body>
-  <div class="quiroz-intro" id="quirozIntro" role="dialog" aria-modal="true" aria-label="Presentación visual de Quiroz">
-    <img class="quiroz-intro__art" src="./quiroz-sculpture.webp" alt="Escultura dorada de la identidad Quiroz" />
-    <div class="quiroz-intro__shine" aria-hidden="true"></div>
-    <div class="quiroz-intro__meta" aria-hidden="true">
-      <span>Identidad en movimiento</span>
-      <strong>QUIROZ / ENCARGOS</strong>
+  <div class="quiroz-intro" id="quirozIntro" role="dialog" aria-modal="true" aria-label="Presentación de Quiroz Digital Studio">
+    <div class="quiroz-intro__stage">
+      <div class="studio-logo-reveal">
+        <div class="studio-reveal-grid" aria-hidden="true"></div>
+        <div class="studio-reveal-mark" aria-hidden="true">
+          <div class="studio-gold-arrival"></div>
+          <svg viewBox="0 0 240 240" role="presentation">
+            <circle class="studio-q-circle" cx="118" cy="111" r="72"></circle>
+            <path class="studio-q-tail" d="M91 169 C119 159 144 167 159 187 C177 208 199 210 220 199"></path>
+            <path class="studio-branch" d="M126 151 C146 147 161 137 176 119"></path>
+            <ellipse class="studio-leaf leaf-one" cx="143" cy="141" rx="4" ry="9" transform="rotate(-52 143 141)"></ellipse>
+            <ellipse class="studio-leaf leaf-two" cx="154" cy="133" rx="4" ry="9" transform="rotate(-42 154 133)"></ellipse>
+            <ellipse class="studio-leaf leaf-three" cx="165" cy="123" rx="4" ry="9" transform="rotate(-30 165 123)"></ellipse>
+          </svg>
+          <img class="studio-final-mark" src="./favicon-quiroz.svg" alt="" />
+          <div class="studio-mark-glint"></div>
+        </div>
+        <div class="studio-wordmark" aria-hidden="true">
+          <div class="studio-letter-flare"></div>
+          <div class="studio-quiroz-letters">
+            <span data-letter="Q" style="--letter: 0">Q</span>
+            <span data-letter="U" style="--letter: 1">U</span>
+            <span data-letter="I" style="--letter: 2">I</span>
+            <span data-letter="R" style="--letter: 3">R</span>
+            <span data-letter="O" style="--letter: 4">O</span>
+            <span data-letter="Z" style="--letter: 5">Z</span>
+          </div>
+          <div class="studio-subtitle">Digital Studio</div>
+          <p>Webs con esencia para negocios reales</p>
+        </div>
+        <div class="studio-reveal-caption" aria-hidden="true"><span>Identidad en movimiento</span><b>QUIROZ / 2026</b></div>
+      </div>
     </div>
     <button class="quiroz-intro__skip" id="skipQuirozIntro" type="button">Saltar introducción</button>
   </div>
@@ -1233,6 +1449,7 @@
       };
 
       document.body.classList.add("intro-active");
+      window.requestAnimationFrame(() => intro?.classList.add("is-live"));
       closeTimer = window.setTimeout(closeIntro, reducedMotion ? 500 : 5100);
       skip?.addEventListener("click", closeIntro);
       document.addEventListener("keydown", (event) => {
