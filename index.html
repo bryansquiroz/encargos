@@ -118,7 +118,7 @@
       opacity: 0;
       filter: blur(18px) brightness(.38) saturate(.55);
       transform: scale(.12) translateZ(0);
-      animation: quiroz-approach 3.55s cubic-bezier(.16, .78, .18, 1) forwards;
+      animation: quiroz-approach 4.7s cubic-bezier(.16, .78, .18, 1) forwards;
       will-change: transform, filter, opacity;
     }
 
@@ -128,7 +128,7 @@
       inset: -40%;
       background: linear-gradient(112deg, transparent 42%, rgba(255, 231, 188, .16) 49%, transparent 57%);
       transform: translateX(-58%);
-      animation: quiroz-shine 3.2s ease-in-out .45s forwards;
+      animation: quiroz-shine 4.1s ease-in-out .55s forwards;
       pointer-events: none;
     }
 
@@ -150,7 +150,7 @@
       letter-spacing: .2em;
       text-transform: uppercase;
       opacity: 0;
-      animation: intro-meta-in .55s ease-out 2.35s forwards;
+      animation: intro-meta-in .55s ease-out 3.35s forwards;
     }
 
     .quiroz-intro__meta strong {
@@ -1233,7 +1233,7 @@
       };
 
       document.body.classList.add("intro-active");
-      closeTimer = window.setTimeout(closeIntro, reducedMotion ? 500 : 3850);
+      closeTimer = window.setTimeout(closeIntro, reducedMotion ? 500 : 5100);
       skip?.addEventListener("click", closeIntro);
       document.addEventListener("keydown", (event) => {
         if (event.key === "Escape") closeIntro();
