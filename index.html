@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#0b0f14" />
   <title>Encargos Cocina</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..900&amp;family=Space+Grotesk:wght@500..700&amp;display=swap">
   <style>
     :root {
       --bg: #0b0f14;
@@ -41,11 +44,30 @@
       min-height: 100vh;
       margin: 0;
       color: var(--ink);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: "DM Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background:
         radial-gradient(circle at 12% 0%, rgba(115, 151, 141, .22), transparent 35rem),
         radial-gradient(circle at 92% 18%, rgba(201, 154, 87, .17), transparent 28rem),
         linear-gradient(145deg, #0b0f14 0%, #111923 48%, #090c10 100%);
+      isolation: isolate;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, #0b1019 2%, #0b1019b3 45%, #0b101922 100%),
+        url("./quiroz-orbita.webp") right center / cover no-repeat;
+    }
+
+    @media (max-width: 700px) {
+      body::after {
+        opacity: .58;
+        background-position: center, 75% center;
+      }
     }
 
     body::before {
@@ -70,286 +92,228 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    body.intro-active {
-      overflow: hidden;
-    }
+.qi-intro {
+  --qi-gold: #e2b784;
+  --qi-duration: 2600ms;
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  color: #f7eee3;
+  background:
+    radial-gradient(ellipse at 70% 17%, #291e17 0%, transparent 43%),
+    radial-gradient(ellipse at 18% 86%, #1c1713 0%, transparent 42%),
+    #0e0d0c;
+  opacity: 1;
+  transition: opacity 300ms ease;
+}
 
-    .quiroz-intro {
-      position: fixed;
-      inset: 0;
-      z-index: 1000;
-      display: grid;
-      place-items: center;
-      color: #f5eee3;
-      background: #050403;
-      overflow: hidden;
-      isolation: isolate;
-      transition: opacity .8s cubic-bezier(.45, 0, .2, 1), visibility .8s;
-    }
+.qi-intro:not([open]) { display: none; }
+.qi-intro::backdrop { background: transparent; }
+.qi-intro.is-exiting { opacity: 0; }
 
-    .quiroz-intro::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background:
-        radial-gradient(circle at 50% 43%, rgba(58, 37, 22, .5), transparent 48%),
-        linear-gradient(120deg, rgba(208, 166, 99, .03), transparent 36%);
-    }
+.qi-intro-art {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+}
 
-    .quiroz-intro.is-exiting {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
+.qi-intro-art::before {
+  content: '';
+  position: absolute;
+  inset: clamp(15px, 3.5vw, 54px);
+  background:
+    linear-gradient(#cba77977, #cba77977) left top / 20px 1px,
+    linear-gradient(#cba77977, #cba77977) left top / 1px 20px,
+    linear-gradient(#cba77977, #cba77977) right top / 20px 1px,
+    linear-gradient(#cba77977, #cba77977) right top / 1px 20px,
+    linear-gradient(#cba77977, #cba77977) left bottom / 20px 1px,
+    linear-gradient(#cba77977, #cba77977) left bottom / 1px 20px,
+    linear-gradient(#cba77977, #cba77977) right bottom / 20px 1px,
+    linear-gradient(#cba77977, #cba77977) right bottom / 1px 20px;
+  background-repeat: no-repeat;
+  opacity: .65;
+}
 
-    .quiroz-intro__stage {
-      position: relative;
-      width: min(92vw, 980px);
-      height: min(82vh, 700px);
-    }
+.qi-intro .qi-intro-dial {
+  grid-area: 1 / 1;
+  z-index: 1;
+  display: block;
+  width: clamp(370px, min(74vw, 95vh), 920px);
+  width: clamp(370px, min(74vw, 95svh), 920px);
+  max-width: none;
+  height: auto;
+  overflow: visible;
+  animation: qi-intro-approach 1800ms cubic-bezier(.18,.64,.3,1) both;
+}
 
-    .studio-logo-reveal {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      color: #f4ede1;
-      isolation: isolate;
-    }
+.qi-intro-rotor {
+  transform-origin: 50% 50%;
+  animation: qi-intro-turn 2400ms cubic-bezier(.19,.68,.2,1) both;
+}
 
-    .studio-reveal-grid {
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(208, 166, 99, .06) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(208, 166, 99, .06) 1px, transparent 1px);
-      background-size: 44px 44px;
-      mask-image: radial-gradient(circle, #000, transparent 75%);
-      opacity: .72;
-    }
+.qi-intro-hot-edge {
+  filter: drop-shadow(0 0 6px #ebaf73);
+  animation: qi-intro-trace 1500ms 120ms ease both;
+}
 
-    .studio-reveal-mark {
-      position: relative;
-      width: clamp(145px, 24%, 210px);
-      aspect-ratio: 1;
-      margin-bottom: 14px;
-    }
+.qi-intro-beam {
+  grid-area: 1 / 1;
+  width: 115%;
+  height: 68%;
+  background: radial-gradient(ellipse, #cf8c4d38, #84552d15 43%, transparent 68%);
+  transform: translate(12%, -18%) rotate(-24deg);
+  animation: qi-intro-sweep 2100ms ease-out both;
+}
 
-    .studio-reveal-mark svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      overflow: visible;
-      filter: drop-shadow(0 0 10px rgba(208, 166, 99, .27));
-    }
+.qi-intro-horizon {
+  position: absolute;
+  z-index: 2;
+  inset: 50% 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 5%, #bc8b59a0 29%, transparent 43% 57%, #bc8b59a0 71%, transparent 95%);
+  animation: qi-intro-trace 1100ms 220ms ease both;
+}
 
-    .studio-reveal-mark svg > * {
-      fill: none;
-      stroke: #d8ad68;
-      stroke-width: 3;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      opacity: 0;
-    }
+.qi-intro-content {
+  position: relative;
+  z-index: 3;
+  width: min(100% - 36px, 1240px);
+  text-align: center;
+}
 
-    .studio-q-circle { stroke-dasharray: 455; stroke-dashoffset: 455; }
-    .studio-q-tail { stroke-dasharray: 165; stroke-dashoffset: 165; }
-    .studio-branch { stroke-dasharray: 75; stroke-dashoffset: 75; }
+.qi-intro-kicker {
+  margin: 0 0 clamp(14px, 2vw, 25px);
+  color: #eac79d;
+  font: 650 clamp(10px, 1vw, 14px)/1.4 Arial, sans-serif;
+  letter-spacing: .25em;
+  text-transform: uppercase;
+  animation: qi-intro-type 850ms 150ms ease-out both;
+}
 
-    .studio-reveal-mark svg .studio-leaf {
-      fill: #d8ad68;
-      stroke-width: 0;
-      transform-origin: center;
-      transform: scale(0);
-    }
+.qi-intro-title {
+  margin: 0;
+  color: #f7efe6;
+  font: 600 clamp(29px, 9.1vw, 125px)/.92 Arial, sans-serif;
+  letter-spacing: -.063em;
+  text-shadow: 0 4px 22px #090807b3;
+  animation: qi-intro-type 1100ms cubic-bezier(.2,.65,.3,1) both;
+}
 
-    .studio-gold-arrival {
-      position: absolute;
-      z-index: 5;
-      left: -230%;
-      top: 50%;
-      width: 220%;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, #d8ad68 70%, #fff2c4);
-      opacity: 0;
-      filter: drop-shadow(0 0 7px #d8ad68);
-    }
+.qi-intro-title span { color: var(--qi-gold); }
 
-    .studio-final-mark {
-      position: absolute;
-      z-index: 3;
-      inset: 12%;
-      width: 76%;
-      height: 76%;
-      object-fit: contain;
-      opacity: 0;
-      transform: scale(.92);
-      mix-blend-mode: screen;
-    }
+.qi-intro-line {
+  margin: clamp(16px, 2vw, 27px) 0 0;
+  color: #eee1d2;
+  font: italic clamp(17px, 2vw, 28px)/1.28 Georgia, 'Times New Roman', serif;
+  animation: qi-intro-type 900ms 460ms ease-out both;
+}
 
-    .studio-mark-glint {
-      position: absolute;
-      z-index: 6;
-      inset: -10%;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 255, 255, .33), rgba(216, 173, 104, .25) 20%, transparent 66%);
-      opacity: 0;
-      transform: scale(.35);
-    }
+.qi-intro-skip {
+  position: absolute;
+  z-index: 4;
+  right: max(clamp(22px, 5vw, 82px), env(safe-area-inset-right));
+  bottom: max(clamp(22px, 5vh, 64px), calc(env(safe-area-inset-bottom) + 12px));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 8px 15px;
+  border: 1px solid #bd926166;
+  border-radius: 7px;
+  background: #151210;
+  color: #f4e5d4;
+  font-size: 13px;
+  cursor: pointer;
+}
 
-    .studio-wordmark {
-      position: relative;
-      z-index: 3;
-      text-align: center;
-      perspective: 900px;
-      transform-style: preserve-3d;
-    }
+.qi-intro-skip:hover { border-color: var(--qi-gold); color: var(--qi-gold); }
+.qi-intro-skip:focus-visible { outline: 2px solid var(--qi-gold); outline-offset: 4px; }
+.qi-intro .qi-intro-skip svg { width: 15px; height: 15px; }
 
-    .studio-quiroz-letters {
-      position: relative;
-      display: flex;
-      justify-content: center;
-      gap: clamp(12px, 2vw, 28px);
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: clamp(42px, 6vw, 84px);
-      line-height: 1;
-      letter-spacing: .08em;
-      perspective: 900px;
-      transform-style: preserve-3d;
-    }
+.qi-intro-progress {
+  position: absolute;
+  z-index: 4;
+  bottom: max(clamp(43px, 7vh, 85px), calc(env(safe-area-inset-bottom) + 33px));
+  left: max(clamp(22px, 5vw, 82px), env(safe-area-inset-left));
+  width: clamp(54px, 11vw, 180px);
+  height: 1px;
+  background: #c79e704a;
+}
 
-    .studio-quiroz-letters span {
-      position: relative;
-      display: inline-block;
-      opacity: 0;
-      filter: blur(5px);
-      transform-style: preserve-3d;
-      will-change: transform, opacity, filter, color;
-    }
+.qi-intro-progress::after {
+  content: '';
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #896442, #f0c58e);
+  transform-origin: left;
+  animation: qi-intro-progress var(--qi-duration) linear both;
+}
 
-    .studio-quiroz-letters span::after {
-      content: attr(data-letter);
-      position: absolute;
-      inset: 0;
-      color: #d8ad68;
-      opacity: 0;
-      filter: blur(7px);
-      transform: translateZ(-35px) scale(1.12);
-    }
+@keyframes qi-intro-approach {
+  from { opacity: .48; transform: scale(1.15); }
+  to { opacity: 1; transform: scale(1); }
+}
 
-    .studio-quiroz-letters span:nth-child(1) { --tx: -180px; --ty: -70px; --rot: -16deg; }
-    .studio-quiroz-letters span:nth-child(2) { --tx: -90px; --ty: 95px; --rot: 11deg; }
-    .studio-quiroz-letters span:nth-child(3) { --tx: -25px; --ty: -125px; --rot: -8deg; }
-    .studio-quiroz-letters span:nth-child(4) { --tx: 35px; --ty: 120px; --rot: 13deg; }
-    .studio-quiroz-letters span:nth-child(5) { --tx: 105px; --ty: -85px; --rot: -12deg; }
-    .studio-quiroz-letters span:nth-child(6) { --tx: 190px; --ty: 55px; --rot: 18deg; }
+@keyframes qi-intro-turn {
+  from { transform: rotate(-29deg); }
+  to { transform: rotate(0); }
+}
 
-    .studio-letter-flare {
-      position: absolute;
-      z-index: -1;
-      left: 50%;
-      top: 48%;
-      width: 0;
-      height: 38%;
-      transform: translate(-50%, -50%) skewX(-18deg);
-      background: linear-gradient(90deg, transparent, rgba(216, 173, 104, .12) 45%, rgba(255, 255, 255, .2) 50%, rgba(216, 173, 104, .12) 55%, transparent);
-      filter: blur(9px);
-      opacity: 0;
-    }
+@keyframes qi-intro-trace {
+  from { opacity: .15; }
+  58% { opacity: 1; }
+  to { opacity: .74; }
+}
 
-    .studio-subtitle {
-      margin-top: 12px;
-      color: #d8ad68;
-      text-transform: uppercase;
-      letter-spacing: .5em;
-      font-size: clamp(10px, 1.2vw, 15px);
-      opacity: 0;
-      transform: translateY(12px);
-    }
+@keyframes qi-intro-sweep {
+  from { opacity: .2; transform: translate(-28%, 19%) rotate(-24deg); }
+  53% { opacity: 1; }
+  to { opacity: .8; transform: translate(12%, -18%) rotate(-24deg); }
+}
 
-    .studio-wordmark p {
-      margin: 18px 0 0;
-      color: rgba(255, 255, 255, .44);
-      text-transform: uppercase;
-      letter-spacing: .22em;
-      font-size: 7px;
-      opacity: 0;
-    }
+@keyframes qi-intro-type {
+  from { opacity: 0; transform: translateY(11px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 
-    .studio-reveal-caption {
-      position: absolute;
-      z-index: 4;
-      left: 4%;
-      right: 4%;
-      bottom: 18px;
-      display: flex;
-      justify-content: space-between;
-      padding-top: 11px;
-      color: rgba(255, 255, 255, .34);
-      border-top: 1px solid rgba(208, 166, 99, .21);
-      text-transform: uppercase;
-      letter-spacing: .17em;
-      font-size: 7px;
-    }
+@keyframes qi-intro-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
 
-    .studio-reveal-caption span { color: #d8ad68; }
+@media (max-width: 700px) {
+  .qi-intro .qi-intro-dial { width: clamp(340px, 110vw, 600px); }
+  .qi-intro-title { letter-spacing: -.055em; }
+  .qi-intro-art::before { opacity: .45; }
+}
 
-    .quiroz-intro.is-live .studio-quiroz-letters span { animation: letter-gather 1.25s cubic-bezier(.16, .78, .18, 1) calc(.08s + var(--letter) * .065s) forwards; }
-    .quiroz-intro.is-live .studio-quiroz-letters span::after { animation: letter-echo .9s ease-out calc(.32s + var(--letter) * .065s) forwards; }
-    .quiroz-intro.is-live .studio-letter-flare { animation: letter-flare .9s 1.05s ease-out forwards; }
-    .quiroz-intro.is-live .studio-subtitle { animation: subtitle-reveal .7s 1.38s forwards; }
-    .quiroz-intro.is-live .studio-wordmark p { animation: subtitle-reveal .65s 1.62s forwards; }
-    .quiroz-intro.is-live .studio-gold-arrival { animation: gold-arrival .82s 1.9s ease-out forwards; }
-    .quiroz-intro.is-live .studio-q-circle { animation: line-draw 1.15s 2.34s ease-in-out forwards; }
-    .quiroz-intro.is-live .studio-q-tail { animation: line-draw .7s 3.18s ease-out forwards; }
-    .quiroz-intro.is-live .studio-branch { animation: line-draw .55s 3.48s ease-out forwards; }
-    .quiroz-intro.is-live .studio-leaf { animation: leaf-bloom .38s 3.7s ease-out forwards; }
-    .quiroz-intro.is-live .studio-leaf.leaf-two { animation-delay: 3.84s; }
-    .quiroz-intro.is-live .studio-leaf.leaf-three { animation-delay: 3.98s; }
-    .quiroz-intro.is-live .studio-final-mark { animation: final-mark .65s 4.15s ease-out forwards; }
-    .quiroz-intro.is-live .studio-mark-glint { animation: logo-glint .95s 4.48s ease-out forwards; }
+@media (max-height: 430px) and (orientation: landscape) {
+  .qi-intro .qi-intro-dial { width: min(64vw, 95vh); }
+  .qi-intro-title { font-size: clamp(29px, 12vh, 65px); }
+  .qi-intro-kicker, .qi-intro-line { margin-block: 8px; }
+}
 
-    @keyframes letter-gather {
-      0% { opacity: 0; color: #d8ad68; filter: blur(9px); transform: translate3d(var(--tx), var(--ty), -240px) rotateX(68deg) rotateY(var(--rot)) scale(.48); }
-      52% { opacity: .82; color: #f2c87f; filter: blur(1px); transform: translate3d(6px, -4px, 28px) rotateX(-7deg) scale(1.07); text-shadow: 0 0 24px rgba(216, 173, 104, .46); }
-      100% { opacity: 1; color: #f4ede1; filter: blur(0); transform: none; }
-    }
-
-    @keyframes letter-echo { 0% { opacity: 0; transform: translateZ(-60px) scale(1.3); } 35% { opacity: .6; } 100% { opacity: 0; transform: translateZ(25px) scale(.98); } }
-    @keyframes letter-flare { 0% { width: 0; opacity: 0; } 40% { width: 115%; opacity: 1; } 100% { width: 145%; opacity: 0; } }
-    @keyframes subtitle-reveal { to { opacity: 1; transform: none; } }
-    @keyframes gold-arrival { 0% { opacity: 0; transform: translateX(-20%); } 35% { opacity: 1; } 100% { opacity: 0; transform: translateX(120%); } }
-    @keyframes line-draw { 0% { opacity: 1; } 100% { opacity: 1; stroke-dashoffset: 0; } }
-    @keyframes leaf-bloom { to { opacity: 1; transform: scale(1); } }
-    @keyframes final-mark { to { opacity: 1; transform: scale(1); } }
-    @keyframes logo-glint { 0% { opacity: 0; transform: scale(.35); } 42% { opacity: 1; } 100% { opacity: 0; transform: scale(1.35); } }
-
-    .quiroz-intro__skip {
-      position: absolute;
-      z-index: 5;
-      top: clamp(20px, 4vw, 46px);
-      right: clamp(20px, 4vw, 52px);
-      padding: 8px 0;
-      color: rgba(239, 221, 193, .62);
-      background: transparent;
-      border-bottom: 1px solid rgba(208, 166, 99, .38);
-      font-size: .56rem;
-      font-weight: 750;
-      letter-spacing: .16em;
-      text-transform: uppercase;
-      transition: color .2s ease, border-color .2s ease;
-    }
-
-    .quiroz-intro__skip:hover,
-    .quiroz-intro__skip:focus-visible {
-      color: #f3d59d;
-      border-color: #d0a663;
-      outline: 0;
-    }
+@media (prefers-reduced-motion: reduce) {
+  .qi-intro { transition: none; }
+  .qi-intro-progress::after,
+  .qi-intro :is(.qi-intro-dial, .qi-intro-rotor, .qi-intro-hot-edge, .qi-intro-beam, .qi-intro-horizon, .qi-intro-kicker, .qi-intro-title, .qi-intro-line) { animation: none; }
+}
 
     .app-shell {
       width: min(1160px, 100%);
@@ -1331,37 +1295,8 @@
         height: 16px;
       }
 
-      .quiroz-intro__stage {
-        width: 100vw;
-        height: 82vh;
-      }
-
-      .studio-reveal-mark {
-        width: 138px;
-        margin-bottom: 8px;
-      }
-
-      .studio-quiroz-letters {
-        gap: 10px;
-        font-size: 42px;
-      }
-
-      .studio-subtitle {
-        margin-top: 8px;
-        font-size: 9px;
-      }
-
-      .studio-wordmark p {
-        margin-top: 12px;
-        font-size: 5px;
-      }
-
-      .studio-reveal-caption {
-        left: 20px;
-        right: 20px;
-        bottom: 13px;
-      }
     }
+
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -1372,96 +1307,226 @@
         animation: none;
       }
 
-      .quiroz-intro {
-        transition-duration: .25s;
-      }
-
-      .studio-quiroz-letters span,
-      .studio-subtitle,
-      .studio-wordmark p,
-      .studio-reveal-mark svg > *,
-      .studio-final-mark {
-        animation: none !important;
-        opacity: 1 !important;
-        filter: none !important;
-        transform: none !important;
-        stroke-dashoffset: 0 !important;
-      }
-
-      .studio-gold-arrival,
-      .studio-mark-glint {
-        display: none;
-      }
     }
+    .form-card { scroll-margin-top: 145px; }
+    .form-card input, .form-card textarea { font-size: 16px; }
+    .service-stats { margin-bottom: 16px; }
+    .save-status { margin: 0; }
+    .save-status:empty { display: none; }
+    .submit:disabled { opacity: .7; cursor: wait; }
+    /* Service console: layered graphite, clear controls and restrained light. */
+    :root {
+      --panel: #151c26;
+      --panel-strong: #19222e;
+      --ink: #edf4ff;
+      --muted: #afbed0;
+      --line: #354456;
+      --brand-dark: #f0bf89;
+      --red: #ffc0c3;
+      --red-soft: #42272f;
+      --radius-lg: 16px;
+      --radius-sm: 9px;
+    }
+
+    .topbar { background: #0c111bef; border-bottom: 1px solid var(--line); }
+    .action-grid { grid-template-columns: minmax(0, 2fr) 1fr 1fr; }
+    .action-grid .btn { border-radius: 9px; font-size: .85rem; padding-inline: 8px; }
+    .card, .history-card { background: var(--panel); border-color: var(--line); }
+    .card::before {
+      height: 2px;
+      background: linear-gradient(90deg, #90e9f4, transparent 62%);
+    }
+    .card h2 { color: var(--ink); letter-spacing: -.025em; }
+    .brand h1, .card h2, .modal-head h3, .stat strong, .hora, .history-time {
+      font-family: "Space Grotesk", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+      font-weight: 700;
+    }
+
+    .brand h1 {
+      font-size: clamp(1.35rem, 4vw, 2rem);
+      letter-spacing: -.045em;
+      line-height: 1.05;
+    }
+    .field label, .meta-label, .history-card label { color: var(--muted); }
+    input, textarea, .search input, .history-card input {
+      color-scheme: dark;
+      color: var(--ink);
+      background: #0c131d;
+      border-color: var(--line);
+      box-shadow: none;
+    }
+    input:focus, textarea:focus, .search input:focus, .history-card input:focus {
+      background: #101b27;
+      border-color: #90e9f4;
+      box-shadow: 0 0 0 2px #90e9f433;
+    }
+    ::placeholder { color: #a0b0c2; }
+    .btn-primary, .submit {
+      color: #09171b;
+      background: #a3edf4;
+      border-color: #c5f7fb;
+      box-shadow: 0 6px 20px #75d7eb22;
+    }
+    .encargo, .history-day {
+      background: var(--panel-strong);
+      border-color: var(--line);
+      border-radius: 12px;
+    }
+    .history-day-head, .edit {
+      background: #243648;
+      color: var(--ink);
+      border-color: var(--line);
+    }
+    .hora, .history-time, .stat strong, .today {
+      font-variant-numeric: tabular-nums;
+    }
+    .hora { background: #233948; color: #b6f3f8; }
+    .empty { background: #111923; }
+    .quiroz-top {
+      color: #f3cda7;
+      border: 1px solid #e8bc9044;
+      border-radius: 6px;
+      background: linear-gradient(110deg, #121924, #263547 68%, #16202d);
+      box-shadow: inset 0 1px 0 #c5f3ff26, 0 0 16px #89d9f018;
+      font: 700 clamp(.65rem, 1.4vw, .78rem)/1.2 ui-monospace, Consolas, monospace;
+      letter-spacing: .16em;
+      padding: 6px 8px;
+    }
+
+    .quiroz-top::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      flex: 0 0 7px;
+      border-top: 1px solid #a3edf4;
+      border-right: 1px solid #a3edf4;
+      align-self: flex-start;
+    }
+
+    .action-dock {
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 25;
+      padding: 10px 12px calc(10px + var(--safe-bottom));
+      background: #0c111b;
+      border-top: 1px solid var(--line);
+      box-shadow: 0 -8px 26px #0005;
+    }
+
+    .action-dock .action-grid {
+      max-width: 520px;
+      margin-inline: auto;
+    }
+
+    body { padding-bottom: calc(72px + var(--safe-bottom)); }
+    .form-card { scroll-margin-top: 90px; }
   </style>
 </head>
 <body>
-  <div class="quiroz-intro" id="quirozIntro" role="dialog" aria-modal="true" aria-label="Presentación de Quiroz Digital Studio">
-    <div class="quiroz-intro__stage">
-      <div class="studio-logo-reveal">
-        <div class="studio-reveal-grid" aria-hidden="true"></div>
-        <div class="studio-reveal-mark" aria-hidden="true">
-          <div class="studio-gold-arrival"></div>
-          <svg viewBox="0 0 240 240" role="presentation">
-            <circle class="studio-q-circle" cx="118" cy="111" r="72"></circle>
-            <path class="studio-q-tail" d="M91 169 C119 159 144 167 159 187 C177 208 199 210 220 199"></path>
-            <path class="studio-branch" d="M126 151 C146 147 161 137 176 119"></path>
-            <ellipse class="studio-leaf leaf-one" cx="143" cy="141" rx="4" ry="9" transform="rotate(-52 143 141)"></ellipse>
-            <ellipse class="studio-leaf leaf-two" cx="154" cy="133" rx="4" ry="9" transform="rotate(-42 154 133)"></ellipse>
-            <ellipse class="studio-leaf leaf-three" cx="165" cy="123" rx="4" ry="9" transform="rotate(-30 165 123)"></ellipse>
-          </svg>
-          <img class="studio-final-mark" src="./favicon-quiroz.svg" alt="" />
-          <div class="studio-mark-glint"></div>
-        </div>
-        <div class="studio-wordmark" aria-hidden="true">
-          <div class="studio-letter-flare"></div>
-          <div class="studio-quiroz-letters">
-            <span data-letter="Q" style="--letter: 0">Q</span>
-            <span data-letter="U" style="--letter: 1">U</span>
-            <span data-letter="I" style="--letter: 2">I</span>
-            <span data-letter="R" style="--letter: 3">R</span>
-            <span data-letter="O" style="--letter: 4">O</span>
-            <span data-letter="Z" style="--letter: 5">Z</span>
-          </div>
-          <div class="studio-subtitle">Digital Studio</div>
-          <p>Webs con esencia para negocios reales</p>
-        </div>
-        <div class="studio-reveal-caption" aria-hidden="true"><span>Identidad en movimiento</span><b>QUIROZ / 2026</b></div>
-      </div>
-    </div>
-    <button class="quiroz-intro__skip" id="skipQuirozIntro" type="button">Saltar introducción</button>
-  </div>
+  <dialog class="qi-intro" id="quirozIntro" aria-label="Presentación de Quiroz Studio">
+    <div class="qi-intro-art" aria-hidden="true">
+      <div class="qi-intro-beam"></div>
+      <svg class="qi-intro-dial" viewBox="0 0 800 800" fill="none" focusable="false">
+        <defs>
+          <radialGradient id="qi-iris" cx="0" cy="0" r="1" gradientTransform="translate(515 205) rotate(125) scale(630)">
+            <stop stop-color="#6e4a2e" stop-opacity=".6" />
+            <stop offset=".37" stop-color="#211b17" />
+            <stop offset="1" stop-color="#100e0d" />
+          </radialGradient>
+          <linearGradient id="qi-alloy" x1="143" y1="639" x2="697" y2="147" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#181311" />
+            <stop offset=".25" stop-color="#453126" />
+            <stop offset=".47" stop-color="#191613" />
+            <stop offset=".76" stop-color="#8d5d37" />
+            <stop offset=".86" stop-color="#e6b77e" />
+            <stop offset="1" stop-color="#3a271d" />
+          </linearGradient>
+          <linearGradient id="qi-edge" x1="177" y1="657" x2="636" y2="105" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#6d4b35" stop-opacity=".12" />
+            <stop offset=".39" stop-color="#a27651" stop-opacity=".4" />
+            <stop offset=".68" stop-color="#b48965" />
+            <stop offset=".86" stop-color="#ffdfaf" />
+            <stop offset="1" stop-color="#ce9154" stop-opacity=".2" />
+          </linearGradient>
+          <radialGradient id="qi-inset">
+            <stop stop-color="#0d0c0b" />
+            <stop offset=".7" stop-color="#12100e" />
+            <stop offset="1" stop-color="#201813" />
+          </radialGradient>
+        </defs>
 
+        <circle cx="400" cy="400" r="382" stroke="#deba94" stroke-opacity=".08" />
+        <circle cx="400" cy="400" r="358" stroke="#d4aa7d" stroke-opacity=".17" />
+        <path d="M400 4v38m0 716v38M4 400h38m716 0h38" stroke="#d4aa7d" stroke-opacity=".35" />
+        <circle cx="400" cy="400" r="319" fill="url(#qi-iris)" stroke="url(#qi-edge)" stroke-width="1.5" />
+
+        <g class="qi-intro-rotor">
+          <circle cx="400" cy="400" r="336" stroke="#a7794f" stroke-opacity=".56" stroke-dasharray="112 1999" />
+          <circle cx="400" cy="400" r="336" stroke="#e6bc89" stroke-opacity=".43" stroke-dasharray="44 2067" transform="rotate(161 400 400)" />
+          <g stroke="#d6ad83" stroke-opacity=".55">
+            <path id="qi-intro-ticks" fill="none" />
+          </g>
+          <circle cx="400" cy="400" r="301" stroke="url(#qi-alloy)" stroke-width="22" />
+          <circle cx="400" cy="400" r="312" stroke="url(#qi-edge)" stroke-width="1" />
+          <circle cx="400" cy="400" r="291" stroke="url(#qi-edge)" stroke-width="1.5" />
+          <path d="M184 196A298 298 0 0 1 593 173M598 622A298 298 0 0 1 237 646" stroke="#ddaf7d" stroke-opacity=".28" stroke-width="2" />
+          <path d="M497 118A298 298 0 0 1 651 239" class="qi-intro-hot-edge" stroke="#ffdeae" stroke-width="2" />
+          <circle cx="400" cy="400" r="272" stroke="#c89562" stroke-opacity=".3" />
+          <circle cx="400" cy="400" r="264" stroke="#c89562" stroke-opacity=".22" stroke-dasharray="2 8" />
+        </g>
+
+        <circle cx="400" cy="400" r="240" fill="url(#qi-inset)" stroke="url(#qi-edge)" stroke-width="1" />
+        <circle cx="400" cy="400" r="229" stroke="#b68659" stroke-opacity=".18" />
+        <path d="M117 400h38m490 0h38M400 117v38m0 490v38" stroke="#f3c896" stroke-opacity=".28" />
+        <path d="M268 167l14 25m236 416 14 25M167 532l25-14m416-236 25-14" stroke="#ebbd8f" stroke-opacity=".31" />
+        <circle cx="400" cy="66" r="2.5" fill="#ffe0b7" />
+        <circle cx="734" cy="400" r="2" fill="#e6ae71" />
+      </svg>
+      <div class="qi-intro-horizon"></div>
+    </div>
+    <div class="qi-intro-content">
+      <p class="qi-intro-kicker">Estudio digital · Pamplona</p>
+      <p class="qi-intro-title">QUIROZ <span>STUDIO.</span></p>
+      <p class="qi-intro-line">Diseño digital por Bryans Astorga</p>
+    </div>
+    <button class="qi-intro-skip" type="button" autofocus>Entrar a Encargos <span aria-hidden="true">↗</span></button>
+    <span class="qi-intro-progress" aria-hidden="true"></span>
+  </dialog>
   <script>
     (() => {
       const intro = document.getElementById("quirozIntro");
-      const skip = document.getElementById("skipQuirozIntro");
-      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      let closeTimer;
-      let removeTimer;
+      if (!intro.showModal || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-      const closeIntro = () => {
-        if (!intro || intro.classList.contains("is-exiting")) return;
-        window.clearTimeout(closeTimer);
+      const key = "encargos-quiroz-intro-seen";
+      try {
+        if (sessionStorage.getItem(key)) return;
+        sessionStorage.setItem(key, "true");
+      } catch {
+        // The intro still works when browser storage is unavailable.
+      }
+
+      const ticks = Array.from({ length: 96 }, (_, index) => {
+        const angle = index * Math.PI / 48;
+        const depth = index % 8 === 0 ? 18 : index % 4 === 0 ? 11 : 5;
+        return `M${400 + Math.sin(angle) * 345} ${400 - Math.cos(angle) * 345}l${-Math.sin(angle) * depth} ${Math.cos(angle) * depth}`;
+      });
+      intro.querySelector("#qi-intro-ticks").setAttribute("d", ticks.join(" "));
+      intro.showModal();
+      const close = () => {
+        if (!intro.open || intro.classList.contains("is-exiting")) return;
+        clearTimeout(timer);
         intro.classList.add("is-exiting");
-        document.body.classList.remove("intro-active");
-        removeTimer = window.setTimeout(() => intro.remove(), reducedMotion ? 260 : 760);
+        setTimeout(() => intro.close(), 300);
       };
-
-      document.body.classList.add("intro-active");
-      window.requestAnimationFrame(() => intro?.classList.add("is-live"));
-      closeTimer = window.setTimeout(closeIntro, reducedMotion ? 500 : 5100);
-      skip?.addEventListener("click", closeIntro);
-      document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape") closeIntro();
-      }, { once: true });
-
-      window.addEventListener("pagehide", () => {
-        window.clearTimeout(closeTimer);
-        window.clearTimeout(removeTimer);
-      }, { once: true });
+      const timer = setTimeout(close, 2700);
+      intro.querySelector("button").addEventListener("click", close);
+      intro.addEventListener("cancel", (event) => {
+        event.preventDefault();
+        close();
+      });
     })();
   </script>
+
 
   <div class="topbar">
     <div class="topbar-inner">
@@ -1471,59 +1536,28 @@
           <h1>Encargos</h1>
         </div>
         <div class="top-meta">
-          <a class="quiroz-top" href="https://www.instagram.com/bryans_quiroz/" target="_blank" rel="noopener noreferrer" aria-label="Diseño web por Quiroz. Abrir Instagram de Bryans Quiroz">Diseño Quiroz</a>
+          <a class="quiroz-top" href="https://quirozstudio.es/" target="_blank" rel="noopener noreferrer" aria-label="Visitar la web de Quiroz Studio">QUIROZ</a>
           <span class="today" id="today">Hoy</span>
         </div>
       </div>
 
-      <div class="action-grid" aria-label="Acciones principales">
-        <button class="btn btn-primary" id="btnNuevo" type="button">Nuevo</button>
-        <button class="btn btn-filter is-active" id="btnTodo" type="button">Todo</button>
-        <button class="btn btn-filter" id="btnHoy" type="button">Hoy</button>
-        <button class="btn btn-danger" id="btnVaciar" type="button">Vaciar día</button>
-      </div>
     </div>
   </div>
 
-  <div class="app-shell">
-    <section class="hero-panel" aria-label="Resumen de encargos">
-      <div class="hero-copy">
-        <span class="eyebrow">Organización rápida</span>
-        <h1>Todo claro antes del servicio.</h1>
-        <p>Pedidos ordenados por hora, datos del cliente a mano y una vista limpia para trabajar rápido desde móvil, barra o cocina.</p>
-      </div>
+  <nav class="action-dock" aria-label="Acciones de cocina">
+    <div class="action-grid">
+      <button class="btn btn-primary" id="btnNuevo" type="button">Nuevo encargo</button>
+      <button class="btn btn-filter is-active" id="btnTodo" type="button">Todo</button>
+      <button class="btn btn-filter" id="btnHoy" type="button">Hoy</button>
+    </div>
+  </nav>
 
-      <div class="hero-side">
-        <div class="hero-art" aria-hidden="true">
-          <div class="ticket-stack">
-            <div class="ticket-layer" style="--layer: 0"></div>
-            <div class="ticket-layer" style="--layer: 1"></div>
-            <div class="ticket-layer" style="--layer: 2">
-              <strong>Pedido #018</strong>
-              <span class="ticket-line"></span>
-              <span class="ticket-status">Listo</span>
-            </div>
-          </div>
-          <span class="hero-art__label">Flujo de cocina · En tiempo real</span>
-        </div>
-        <div class="stats">
-          <div class="stat">
-            <span>Visibles</span>
-            <strong id="statCount">0</strong>
-          </div>
-          <div class="stat">
-            <span>Próximo</span>
-            <strong id="statNext">--:--</strong>
-          </div>
-        </div>
-      </div>
-    </section>
+  <div class="app-shell">
 
     <main>
       <section class="card form-card" id="formCard">
         <div class="card-head">
           <h2>Nuevo encargo</h2>
-          <p class="card-subtitle">Anota lo importante sin ruido: pedido, hora, cliente y cualquier detalle de cocina.</p>
         </div>
 
         <form id="formEncargo">
@@ -1553,20 +1587,25 @@
           </div>
 
           <div class="field">
-            <label for="persona">Anotado por</label>
+            <label for="persona">Anotado por (opcional)</label>
             <input id="persona" type="text" placeholder="Nombre del trabajador" />
           </div>
 
           <div class="field">
-            <label for="notas">Notas</label>
+            <label for="notas">Notas (opcional)</label>
             <input id="notas" type="text" placeholder="Para llevar, alergias..." />
           </div>
 
           <button class="submit" type="submit">Guardar encargo</button>
+          <p id="saveStatus" class="field-full save-status" role="status"></p>
         </form>
       </section>
 
       <section class="card list-card">
+        <div class="stats service-stats" aria-label="Resumen de encargos">
+          <div class="stat"><span>Visibles</span><strong id="statCount">0</strong></div>
+          <div class="stat"><span>Próximo</span><strong id="statNext">--:--</strong></div>
+        </div>
         <div class="list-toolbar">
           <div>
             <h2>Lista de encargos</h2>
@@ -1614,15 +1653,14 @@
 
   <!-- Firma Quiroz: bloque reutilizable para futuros proyectos -->
   <footer class="quiroz-signature">
-    <a class="quiroz-signature__link" href="https://www.instagram.com/bryans_quiroz/" target="_blank" rel="noopener noreferrer" aria-label="Diseño y desarrollo web por Quiroz. Abrir Instagram de Bryans Quiroz">
+    <a class="quiroz-signature__link" href="https://quirozstudio.es/" target="_blank" rel="noopener noreferrer" aria-label="Visitar la web de Quiroz Studio">
       <span class="quiroz-signature__copy">
         <small>Diseño y desarrollo web por</small>
         <strong>QUIROZ</strong>
       </span>
       <span class="quiroz-signature__social" aria-hidden="true">
         <svg viewBox="0 0 24 24">
-          <rect x="3" y="3" width="18" height="18" rx="5"></rect>
-          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M6 18 18 6M8 6h10v10"></path>
           <circle cx="17.4" cy="6.7" r="1" fill="currentColor" stroke="none"></circle>
         </svg>
       </span>
@@ -2043,26 +2081,40 @@
       const f = e.target;
       const fechaHora = `${f.fecha.value}T${f.hora.value}`;
 
-      await addDoc(col, {
-        descripcion: f.descripcion.value.trim(),
-        fecha: f.fecha.value,
-        hora: f.hora.value,
-        fechaHora,
-        nombreCliente: f.nombre.value.trim(),
-        telefonoCliente: f.telefono.value.trim(),
-        persona: f.persona.value.trim(),
-        notas: f.notas.value.trim(),
-        creado: serverTimestamp()
-      });
+      if (f.dataset.saving) return;
+      const submit = f.querySelector('[type="submit"]');
+      const status = $("#saveStatus");
+      f.dataset.saving = "true";
+      submit.disabled = true;
+      status.textContent = "Guardando encargo…";
+      try {
+        await addDoc(col, {
+          descripcion: f.descripcion.value.trim(),
+          fecha: f.fecha.value,
+          hora: f.hora.value,
+          fechaHora,
+          nombreCliente: f.nombre.value.trim(),
+          telefonoCliente: f.telefono.value.trim(),
+          persona: f.persona.value.trim(),
+          notas: f.notas.value.trim(),
+          creado: serverTimestamp()
+        });
 
-      const persona = f.persona.value;
-      f.reset();
-      f.fecha.value = hoyStr();
-      f.persona.value = persona;
-      showToast("Encargo guardado");
+        const persona = f.persona.value;
+        f.reset();
+        f.fecha.value = hoyStr();
+        f.persona.value = persona;
+        showToast("Encargo guardado");
+        status.textContent = "Encargo guardado.";
+      } catch {
+        status.textContent = "No se pudo guardar. Conservamos lo que has escrito para que puedas reintentar.";
+      } finally {
+        delete f.dataset.saving;
+        submit.disabled = false;
+      }
     });
 
-    $("#btnVaciar").addEventListener("click", async () => {
+    $("#btnVaciar")?.addEventListener("click", async () => {
       if (!visibleDocs.length) {
         showToast("No hay encargos visibles para borrar");
         return;
