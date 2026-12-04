@@ -1420,6 +1420,42 @@
 
     body { padding-bottom: calc(72px + var(--safe-bottom)); }
     .form-card { scroll-margin-top: 90px; }
+
+    .today-notice {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+      margin: 0 0 14px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-inline-start: 2px solid #90e9f4;
+      border-radius: var(--radius-sm);
+      background: var(--panel);
+      color: var(--ink);
+    }
+
+    .today-notice p { margin: 0; font-size: .9rem; }
+    .today-notice button { color: #a3edf4; background: #233948; }
+    .today-notice button[hidden] { display: none; }
+    .today-notice.has-orders {
+      border-color: #589aa7;
+      border-inline-start-color: #a3edf4;
+      background: linear-gradient(110deg, transparent 38%, #a3edf41c 50%, transparent 62%) 100% 0 / 240% 100% no-repeat, #192e39;
+      box-shadow: 0 0 18px #90e9f42b;
+      animation: today-notice-sheen 2.4s ease-in-out 2;
+    }
+
+    @keyframes today-notice-sheen {
+      from { background-position: 100% 0; }
+      to { background-position: 0 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .today-notice.has-orders { animation: none; }
+    }
+    #orderListCard { scroll-margin-top: 90px; }
   </style>
 </head>
 <body>
@@ -1553,6 +1589,10 @@
   </nav>
 
   <div class="app-shell">
+    <aside class="today-notice" aria-label="Pedidos de hoy">
+      <p id="todayNotice" role="status">Comprobando los pedidos de hoy…</p>
+      <button id="reviewToday" class="btn" type="button" hidden>Revisar pedidos</button>
+    </aside>
 
     <main>
       <section class="card form-card" id="formCard">
@@ -1601,7 +1641,7 @@
         </form>
       </section>
 
-      <section class="card list-card">
+      <section class="card list-card" id="orderListCard">
         <div class="stats service-stats" aria-label="Resumen de encargos">
           <div class="stat"><span>Visibles</span><strong id="statCount">0</strong></div>
           <div class="stat"><span>Próximo</span><strong id="statNext">--:--</strong></div>
@@ -1983,10 +2023,32 @@
 
     function subscribeHistory() {
       if (stopHistory) stopHistory();
-      stopHistory = onSnapshot(query(col, orderBy("fechaHora")), (snap) => {
+      stopHistory = onSnapshot(query(col, orderBy("fechaHora")), { includeMetadataChanges: true }, (snap) => {
         historyDocs = snap.docs;
         renderHistory();
+        const notice = $("#todayNotice");
+        const banner = notice.closest(".today-notice");
+        const review = $("#reviewToday");
+        if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) {
+          banner.classList.remove("has-orders");
+          notice.textContent = "Comprobando los pedidos de hoy…";
+          review.hidden = true;
+          return;
+        }
+        const today = hoyStr();
+        const count = snap.docs.filter((entry) => {
+          const time = entry.data().fechaHora;
+          return time >= `${today}T00:00` && time <= `${today}T23:59`;
+        }).length;
+        notice.textContent = count === 0
+          ? "Hoy no hay pedidos"
+          : count === 1 ? "Hoy tienes 1 pedido" : `Hoy tienes ${count} pedidos`;
+        review.hidden = count === 0;
+        banner.classList.toggle("has-orders", count > 0);
       }, () => {
+        $("#todayNotice").textContent = "No se pudieron comprobar los pedidos de hoy.";
+        $("#todayNotice").closest(".today-notice").classList.remove("has-orders");
+        $("#reviewToday").hidden = true;
         historyList.innerHTML = emptyState("No se ha podido cargar el historial", "Revisa la conexión o los permisos de Firebase.");
       });
     }
@@ -2068,6 +2130,11 @@
     }
 
     $("#btnHoy").addEventListener("click", subscribeToday);
+    $("#reviewToday").addEventListener("click", () => {
+      $("#searchInput").value = "";
+      subscribeToday();
+      $("#orderListCard").scrollIntoView({ block: "start" });
+    });
     $("#btnTodo").addEventListener("click", subscribeAll);
     searchInput.addEventListener("input", renderFromState);
 
